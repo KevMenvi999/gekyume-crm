@@ -1,0 +1,10 @@
+{% macro nav_pill(url, text, icon, li_class="nav-item", link_class="d-flex align-items-center px-3")%}
+       <li class="{{ li_class }}"> <a href="{{url}}" class="nav-link {% if request.path == url %}active{%else%}link-body-emphasis{% endif %} {{ link_class }}"
+                    aria-current="page">
+                    <div class="nav-icon-box">
+                        <i class="bi {{ icon }} fs-5"></i>
+                    </div>
+                    <span class="nav-text ms-2">{{ text }}</span>
+                </a>
+            </li>
+{% endmacro %}

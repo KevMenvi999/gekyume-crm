@@ -1,0 +1,36 @@
+# Sandbox
+.venv/
+venv/
+env/
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd    
+
+# env vars & secrets
+.env
+
+# Local databases
+*.db
+*.sqlite3
+
+# Vscode configuration
+.vscode/
+
+# Apple files
+.DS_Store
+
+# Flask files
+instance/
+flask_session/
+
+# claude files
+CLAUDE.md
+
+# skills and agents
+.claude/
+copilot-instructions.md
+AGENTS.md
+.github/copilot-instructions.md
