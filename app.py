@@ -1,4 +1,4 @@
-from flask import Flask, app, jsonify, request, render_template, flash, redirect, session, url_for
+from flask import Flask, jsonify, request, render_template, flash, redirect, session, url_for
 from flask_session import Session
 from cachelib.file import FileSystemCache
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
@@ -81,6 +81,6 @@ def create_app():
 
 if __name__ == '__main__':
         # Create the Flask application instance
-        APP = create_app()
+        app = create_app()
         # Run the Flask application in debug mode
         app.run(debug=True)

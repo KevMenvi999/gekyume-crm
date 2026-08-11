@@ -32,3 +32,30 @@
     align-items: center;
 }
 
+
+.theme-switch {
+    cursor: pointer;
+    user-select: none;
+}
+
+.form-check-input:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.form-check-input:focus {
+    box-shadow: none;
+}
+
+
+.theme-switch .bi-sun, .theme-switch .bi-moon {
+    transition: opacity 0.2s ease;
+}
+
+[data-bs-theme="dark"] .theme-switch .bi-sun {
+    opacity: 0.5;
+}
+
+[data-bs-theme="light"] .theme-switch .bi-moon {
+    opacity: 0.5;
+}

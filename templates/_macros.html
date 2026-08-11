@@ -1,10 +1,23 @@
 {% macro nav_pill(url, text, icon, li_class="nav-item", link_class="d-flex align-items-center px-3")%}
-       <li class="{{ li_class }}"> <a href="{{url}}" class="nav-link {% if request.path == url %}active{%else%}link-body-emphasis{% endif %} {{ link_class }}"
-                    aria-current="page">
-                    <div class="nav-icon-box">
-                        <i class="bi {{ icon }} fs-5"></i>
-                    </div>
-                    <span class="nav-text ms-2">{{ text }}</span>
-                </a>
-            </li>
+<!-- macro for navigation pill -->
+<li class="{{ li_class }}"> <a href="{{url}}"
+        class="nav-link {% if request.path == url %}active{%else%}link-body-emphasis{% endif %} {{ link_class }}"
+        aria-current="page">
+        <div class="nav-icon-box">
+            <i class="bi {{ icon }} fs-5"></i>
+        </div>
+        <span class="nav-text ms-2">{{ text }}</span>
+    </a>
+</li>
+{% endmacro %}
+
+<!-- macro for switch button to light/dark mode -->
+{% macro switch_button(id, checked=False) %}
+<label for="{{ id }}" class="theme-switch d-flex align-items-center gap-2">
+    <i class="bi bi-sun"></i>
+    <div class="form-check form-switch m-0 p-0">
+        <input class="form-check-input ms-0" type="checkbox" id="{{ id }}" {% if checked %}checked{% endif %}>
+    </div>
+    <i class="bi bi-moon"></i>
+</label>
 {% endmacro %}
