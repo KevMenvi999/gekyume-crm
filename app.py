@@ -1,9 +1,11 @@
 from flask import Flask, jsonify, request, render_template, flash, redirect, session, url_for
-from flask_session import Session
-from cachelib.file import FileSystemCache
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 from dotenv import load_dotenv
 import os
+
+# Import the database and login manager from extensions.py and the User model from models.py
+from extensions import db, login_manager
+from models import User
 
 def create_app():
 
@@ -15,35 +17,26 @@ def create_app():
     # Set the secret key for session management
     app.secret_key = os.getenv("SECRET_KEY")
 
-    # Configure session to use cachelib with FileSystemCache
-    app.config["SESSION_TYPE"] = "cachelib" 
-    app.config["SESSION_CACHE_DIR"] = FileSystemCache(threshold=500, cache_dir="./flask_session")
-    app.config["SESSION_SERIALIZATION_FORMAT"] = "json"
-
-    # Initialize the session extension
-    Session(app)
-
-
-    # Initialize Flask-Login
-    login_manager = LoginManager()
+    # Configure the database URI and disable track modifications
+    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///gekyume.db'
+    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    
+    # Initialize the database with the Flask application
+    db.init_app(app)
     login_manager.init_app(app)
 
     # Set the login view for @login_required
     login_manager.login_view = 'login'
     login_manager.login_message = None
 
-    # Define a user class for Flask-Login
-    class User(UserMixin):
-        def __init__(self, id, username):
-            self.id = id
-            self.username = username
-
-    # User loader callback for Flask-Login
     @login_manager.user_loader
     def load_user(user_id):
-        if user_id == "100":
-            return User("100", "Kev")
-        return None
+        # Load the user from the database by ID
+        return User.query.get(int(user_id))
+
+    with app.app_context():
+        # Create the database tables if they don't exist
+        db.create_all()
 
     @app.route('/')
     @login_required
@@ -57,14 +50,16 @@ def create_app():
             username = request.form.get('username')
             password = request.form.get('password')
 
+            user = User.query.filter_by(username=username).first()
+
             # Check if the username and password are correct
-            if username == 'Kev' and password == 'password':
-                dummy_user = User("100", "username")
-                login_user(dummy_user)
+            if user and user.check_password(password):
+                login_user(user)
+                return redirect("/")
             else:
                 flash('Invalid username or password', 'danger')
-
-            return redirect("/")
+                return redirect(url_for('login'))
+            
 
         else:
             return render_template("login.html", title="Login")    
