@@ -5,7 +5,7 @@ import os
 
 # Import the database and login manager from extensions.py and the User model from models.py
 from extensions import db, login_manager
-from models import User
+from models import User, Client
 
 def create_app():
 
@@ -42,6 +42,62 @@ def create_app():
     @login_required
     def home():
         return render_template("home.html", title="Home")
+
+    @app.route('/dashboard')
+    @login_required
+    def dashboard():
+        return render_template("dashboard.html", title="Dashboard")
+
+    @app.route('/clients', methods=['GET', 'POST'])
+    @login_required
+    def clients():
+        if request.method == 'POST':
+            # handle form submission for adding a new client
+            name = request.form.get('username')
+            email = request.form.get('email')
+            password = request.form.get('password')
+            contact_name = request.form.get('name')
+            company = request.form.get('company')
+            phone = request.form.get('phone')
+            address = request.form.get('address')
+
+            if not name or not email or not password:
+                flash('Please fill in all required fields', 'danger')
+                return redirect(url_for('clients'))
+            
+            # Check if the username or email already exists
+            if User.query.filter((User.username == name) | (User.email == email)).first():
+                flash('Username or email already exists', 'danger')
+                return redirect(url_for('clients'))
+
+            # Create a new user and client
+            new_user = User(username=name, email=email, role='client')
+            new_user.set_password(password)
+            db.session.add(new_user)
+            db.session.commit()
+
+            # Create a new client associated with the user
+            new_client = Client(user_id=new_user.id, name=contact_name, company=company, phone=phone, address=address)
+            db.session.add(new_client)
+            db.session.commit()
+
+            #flash a success message and redirect to the clients page
+            flash('Client added successfully', 'success')
+            return redirect(url_for('clients'))
+
+        # Render the clients page with the list of clients
+        clients = Client.query.all()
+        return render_template("clients.html", title="Clients", clients=clients) 
+    
+    @app.route('/products')
+    @login_required
+    def products():
+        return render_template("products.html", title="Products")   
+
+    @app.route('/orders')
+    @login_required
+    def orders():
+        return render_template("orders.html", title="Orders")
 
     @app.route('/login', methods=['GET', 'POST'])
     def login():
