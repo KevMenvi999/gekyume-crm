@@ -89,6 +89,40 @@ def create_app():
         clients = Client.query.all()
         return render_template("clients.html", title="Clients", clients=clients) 
     
+    # Route to delete a client by ID
+    @app.route('/clients/<int:id>/delete', methods=['POST'])
+    @login_required
+    def delete_client(id):
+        # Find the client by ID
+        client = Client.query.get_or_404(id)
+        user = client.user
+        # Delete the associated user and client from the database
+        db.session.delete(client)
+        db.session.delete(user)
+        db.session.commit()
+        # flash a success message and redirect to the clients page
+        flash('Client deleted successfully', 'success')
+        return redirect(url_for('clients'))
+
+
+    # Route to edit a client by ID
+    @app.route('/clients/<int:id>/edit', methods=['POST'])
+    @login_required
+    def edit_client(id):
+        # Find the client by ID
+        client = Client.query.get_or_404(id)
+
+        # modify the client attributes based on the form data
+        client.name = request.form.get('edit_name')
+        client.company = request.form.get('edit_company')
+        client.phone = request.form.get('edit_phone')
+        client.address = request.form.get('edit_address')
+
+        db.session.commit()
+        # flash a success message and redirect to the clients page
+        flash('Client updated successfully', 'success')
+        return redirect(url_for('clients'))
+
     @app.route('/products')
     @login_required
     def products():
