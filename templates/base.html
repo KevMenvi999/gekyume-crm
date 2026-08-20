@@ -38,14 +38,35 @@
         <hr class="my-2 mb-4 mx-2">
 
         <ul class="nav nav-pills flex-column mb-auto px-2 gap-1">
+            <!-- home pill for everyone -->
             {{ nav_pill('/', 'Home', 'bi-house-door-fill', li_class="nav-item w-100") }}
+            <!-- admin and employee pills -->
+            {% if current_user.role in ['admin', 'employee'] %}
             {{ nav_pill('/dashboard', 'Dashboard', 'bi-speedometer', li_class="nav-item w-100") }}
             {{ nav_pill('/orders', 'Orders', 'bi-bag', li_class="nav-item w-100") }}
             {{ nav_pill('/products', 'Products', 'bi-cart', li_class="nav-item w-100") }}
             {{ nav_pill('/clients', 'Clients', 'bi-people', li_class="nav-item w-100") }}
+            {% endif %}
+            <!-- client pill -->
+            {% if current_user.role == 'client' %}
+            {{ nav_pill('/my_orders', 'My Orders', 'bi-bag', li_class="nav-item w-100") }}
+            {% endif %}
+            <!-- profile pill for everyone -->
+            {{ nav_pill('/profile', 'My Profile', 'bi-person-circle', li_class="nav-item w-100") }}
         </ul>
 
         <hr class="my-2 mb-3 mx-2">
+
+        <div class="d-flex p-1 align-items-center me-md-auto">
+            <label class="d-flex align-items-center">
+                <button id="settings-sidebar"
+                    class="btn btn-outline-secondary d-flex ms-2 align-items-center justify-content-center"
+                    style="width: 40px; height: 40px;">
+                    <i class="bi bi-gear-fill"></i>
+                </button>
+                <span class="nav-text ms-2">Settings</span>
+            </label>
+        </div>
     </aside>
     {% endif %}
     <!-- div for header and main content  -->
@@ -73,7 +94,7 @@
                     <div class="d-flex align-items-center gap-3 ms-auto">
                         <!-- switch button for light/dark mode -->
                         {{ switch_button('theme-switch', checked=False)}}
-                        
+
                         {% if current_user.is_authenticated %}
                         <!-- user profile dropdown -->
                         <div class="dropdown">
@@ -86,8 +107,8 @@
                             </a>
 
                             <ul class="dropdown-menu dropdown-menu-end text-small shadow">
-                                <li><a class="dropdown-item" href="#">Settings</a></li>
-                                <li><a class="dropdown-item" href="#">Profile</a></li>
+                                <li><a class="dropdown-item" href="/profile">My Profile</a></li>
+                                <li><a class="dropdown-item" href="/settings">Settings</a></li>
                                 <li>
                                     <hr class="dropdown-divider">
                                 </li>
