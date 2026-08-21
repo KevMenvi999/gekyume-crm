@@ -2,10 +2,22 @@ from flask import Flask, jsonify, request, render_template, flash, redirect, ses
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 from dotenv import load_dotenv
 import os
-
 # Import the database and login manager from extensions.py and the User model from models.py
 from extensions import db, login_manager
 from models import User, Client
+# Import the wraps function from functools for creating decorators
+from functools import wraps
+
+# Decorator to check if the current user has the 'admin' role
+def admin_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        # Check if the current user has the 'admin' role
+        if current_user.role != 'admin':
+            flash('You do not have permission to access this page', 'danger')
+            return redirect(url_for('home'))
+        return f(*args, **kwargs)
+    return decorated_function
 
 def create_app():
 
@@ -45,12 +57,15 @@ def create_app():
 
     @app.route('/dashboard')
     @login_required
+    @admin_required
     def dashboard():
         return render_template("dashboard.html", title="Dashboard")
 
     @app.route('/clients', methods=['GET', 'POST'])
     @login_required
+    @admin_required
     def clients():
+        # Handle form submission for adding a new client
         if request.method == 'POST':
             # handle form submission for adding a new client
             name = request.form.get('username')
@@ -123,13 +138,25 @@ def create_app():
         flash('Client updated successfully', 'success')
         return redirect(url_for('clients'))
 
+    @app.route('/profile')
+    @login_required
+    def profile():
+        return render_template("profile.html", title="Profile")
+    
+    @app.route('/my_orders')
+    @login_required
+    def my_orders():
+        return render_template("my_orders.html", title="My Orders")
+
     @app.route('/products')
     @login_required
+    @admin_required
     def products():
         return render_template("products.html", title="Products")   
 
     @app.route('/orders')
     @login_required
+    @admin_required
     def orders():
         return render_template("orders.html", title="Orders")
 
