@@ -80,7 +80,7 @@ def create_app():
                 return redirect(url_for('clients'))
             
             # Check if the username or email already exists
-            if User.query.filter(email == email).first():
+            if User.query.filter_by(email = email).first():
                 flash('Email already exists', 'danger')
                 return redirect(url_for('clients'))
 
