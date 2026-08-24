@@ -140,8 +140,8 @@ def create_app():
     @app.route('/profile')
     @login_required
     def profile():
-
-        return render_template("profile.html", title="Profile")
+        client_profile = Client.query.filter_by(user_id=current_user.id).first()
+        return render_template("profile.html", title="Profile", client_profile=client_profile)
     
     @app.route('/my_orders')
     @login_required

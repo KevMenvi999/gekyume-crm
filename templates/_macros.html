@@ -11,6 +11,7 @@
 </li>
 {% endmacro %}
 
+
 <!-- macro for switch button to light/dark mode -->
 {% macro switch_button(id, checked=False) %}
 <label for="{{ id }}" class="theme-switch d-flex align-items-center gap-2">
@@ -20,4 +21,23 @@
     </div>
     <i class="bi bi-moon"></i>
 </label>
+{% endmacro %}
+
+
+
+<!-- macro for avatar badge -->
+{% macro avatar_badge(username, id, size='40px', font_size='1.5rem' ) %}
+<!-- split the username into parts -->
+{% set name_parts = username.split() %}
+{% set first_initial = name_parts[0][0] if name_parts else '' %}
+{% set last_initial = name_parts[-1][0] if name_parts|length > 1 else '' %}
+{% set initials = (first_initial + last_initial).upper() %}
+<!-- array with different colors -->
+{% set colors = ['#0d6efd', '#6610f2', '#6f42c1', '#d63384', '#dc3545', '#fd7e14', '#198754', '#20c997', '#0dcaf0', '#6c757d'] %}
+{% set color_index = (username|length + id) % 10 %}
+{% set avatar_color = colors[color_index] %}
+<div class="d-inline-flex align-items-center justify-content-center rounded-circle text-white fw-bold"
+     style="width: {{ size }}; height: {{ size }}; font-size: {{ font_size }}; background-color: {{ avatar_color }};">
+    {{ initials }}
+</div>
 {% endmacro %}
