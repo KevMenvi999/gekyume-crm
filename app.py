@@ -68,10 +68,9 @@ def create_app():
         # Handle form submission for adding a new client
         if request.method == 'POST':
             # handle form submission for adding a new client
-            name = request.form.get('username')
+            name = request.form.get('fullname')
             email = request.form.get('email')
             password = request.form.get('password')
-            contact_name = request.form.get('name')
             company = request.form.get('company')
             phone = request.form.get('phone')
             address = request.form.get('address')
@@ -81,19 +80,19 @@ def create_app():
                 return redirect(url_for('clients'))
             
             # Check if the username or email already exists
-            if User.query.filter((User.username == name) | (User.email == email)).first():
-                flash('Username or email already exists', 'danger')
+            if User.query.filter(email == email).first():
+                flash('Email already exists', 'danger')
                 return redirect(url_for('clients'))
 
             # Create a new user and client
             new_user = User(username=name, email=email, role='client')
             new_user.set_password(password)
-            db.session.add(new_user)
-            db.session.commit()
 
             # Create a new client associated with the user
-            new_client = Client(user_id=new_user.id, name=contact_name, company=company, phone=phone, address=address)
-            db.session.add(new_client)
+            new_client = Client(name=name, company=company, phone=phone, address=address, user=new_user)
+            
+            # Add the new user and client to the database and commit the changes
+            db.session.add_all([new_user, new_client])
             db.session.commit()
 
             #flash a success message and redirect to the clients page
@@ -141,6 +140,7 @@ def create_app():
     @app.route('/profile')
     @login_required
     def profile():
+
         return render_template("profile.html", title="Profile")
     
     @app.route('/my_orders')
@@ -160,21 +160,22 @@ def create_app():
     def orders():
         return render_template("orders.html", title="Orders")
 
+
     @app.route('/login', methods=['GET', 'POST'])
     def login():
 
         if request.method == 'POST':
-            username = request.form.get('username')
+            email = request.form.get('email')
             password = request.form.get('password')
 
-            user = User.query.filter_by(username=username).first()
+            user = User.query.filter_by(email=email).first()
 
             # Check if the username and password are correct
-            if user and user.check_password(password):
+            if email and user.check_password(password):
                 login_user(user)
                 return redirect("/")
             else:
-                flash('Invalid username or password', 'danger')
+                flash('Invalid email or password', 'danger')
                 return redirect(url_for('login'))
             
 
