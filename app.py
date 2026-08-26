@@ -137,12 +137,98 @@ def create_app():
         flash('Client updated successfully', 'success')
         return redirect(url_for('clients'))
 
-    @app.route('/profile')
+    @app.route('/profile', methods=['GET', 'POST'])
     @login_required
     def profile():
+        if request.method == 'POST':
+            # Handle form submission for editing the profile
+            fullname = request.form.get('edit_fullname', ' ').strip()
+            email = request.form.get('edit_email', '').strip().lower()
+            password = request.form.get('edit_password')
+            confirm_pass = request.form.get('password_confirm')
+            phone = request.form.get('edit_phone')
+            address = request.form.get('edit_address')
+ 
+            # check if fullname is provided, if not, flash an error message
+            if not fullname:
+                flash('Full name is required', 'danger')
+                return redirect(url_for('profile'))
+            
+            # check if password or confirm password fields are filled, if so, check if they match
+            if password or confirm_pass:
+                if not password or not confirm_pass:
+                    flash('Please fill in both password fields', 'danger')
+                    return redirect(url_for('profile'))
+                if password != confirm_pass:
+                    flash('Passwords do not match', 'danger')
+                    return redirect(url_for('profile'))
+            
+            
+            # check if the new email is already taken by another user
+            if email:
+                existing_user = User.query.filter_by(email=email).first()
+                if existing_user and existing_user.id != current_user.id:
+                    flash('Email already exists', 'danger')
+                    return redirect(url_for('profile'))
+
+
+
+            # use a try/except block to catch any database errors
+            try:
+                # if current user is admin
+                if current_user.role == 'admin':
+                    if email:
+                        # update the current user's email
+                        current_user.email = email
+                        
+                    # if password is provided, update the current user's password
+                    if password:
+                        current_user.set_password(password)
+                        
+                    # update current user's full name
+                    current_user.username = fullname
+                
+
+                # if current user is client
+                if current_user.role == 'client':
+                    # retrieve the client profile associated with the current user
+                    client_profile = Client.query.filter_by(user_id=current_user.id).first()
+                    if not client_profile:
+                        flash('Client profile not found', 'danger')
+                        return redirect(url_for('profile'))
+                    
+                    # update the client's phone and address
+                    client_profile.phone = phone if phone else '-'
+                    client_profile.address = address if address else '-'
+
+                    # update the current user's password if provided
+                    if password:
+                        current_user.set_password(password)
+
+                    # update the current user's full name
+                    current_user.username = fullname            
+
+
+                # commit the changes to the database
+                db.session.commit()
+                # flash a success message and redirect to the profile page
+                flash('Profile updated successfully', 'success')
+
+            except Exception as e:
+                # rollback the session in case of an error
+                db.session.rollback()
+                flash(f'An error occurred while updating the profile: {str(e)}', 'danger')
+                print(e)
+
+            # return to the profile page
+            return redirect(url_for('profile'))
+
+
+        # get method to retrieve the current user's profile information
         client_profile = Client.query.filter_by(user_id=current_user.id).first()
         return render_template("profile.html", title="Profile", client_profile=client_profile)
     
+
     @app.route('/my_orders')
     @login_required
     def my_orders():
@@ -168,10 +254,11 @@ def create_app():
             email = request.form.get('email')
             password = request.form.get('password')
 
+            # Query the user from the database based on the provided email
             user = User.query.filter_by(email=email).first()
 
             # Check if the username and password are correct
-            if email and user.check_password(password):
+            if user and user.check_password(password):
                 login_user(user)
                 return redirect("/")
             else:

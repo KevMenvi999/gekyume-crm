@@ -52,12 +52,71 @@
 
             <!-- Footer -->
             <div class="card-footer bg-transparent text-end px-5 py-4">
-                <button class="btn btn-outline-secondary btn-sm" disabled>
+                <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                    data-bs-target="#editProfileModal">
                     <i class="bi bi-pencil-square me-1"></i> Edit Profile
                 </button>
             </div>
+
         </div>
 
+    </div>
+</div>
+<!-- Edit Profile Modal -->
+<div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editProfileModalLabel">Edit Profile</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Edit profile form goes here -->
+                <form action="{{ url_for('profile') }}" method="POST" id="editProfileForm">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Full name</label>
+                        <input type="text" class="form-control" id="username" name="edit_fullname"
+                            value="{{ current_user.username }}" required>
+                    </div>
+                    {% if current_user.role == 'admin'%}
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="edit_email"
+                            value="{{ current_user.email }}" required>
+                    </div>
+                    {% endif %}
+                    {% if current_user.role == 'client' %}
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Phone</label>
+                        <input type="tel" class="form-control" id="phone" name="edit_phone"
+                            value="{{ client_profile.phone }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address</label>
+                        <input type="text" class="form-control" id="address" name="edit_address"
+                            value="{{ client_profile.address if client_profile.address else '-' }}">
+                    </div>
+                    {% endif %}
+                    <hr class="my-4 opacity-25">
+                    <strong class="text-muted justify-content-center d-flex">Change Password</strong>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" name="edit_password"
+                            placeholder="Leave blank to keep current password">
+                    </div>
+                    <div class="mb-3">
+                        <label for="password_confirm" class="form-label">Confirm Password</label>
+                        <!-- Add an oninput event to check if the passwords match -->
+                        <input type="password" class="form-control" id="password_confirm" name="password_confirm"
+                            placeholder="Leave blank to keep current password"
+                            oninput="this.setCustomValidity(this.value !== document.getElementById('password').value ? 'Passwords do not match' : '')">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Discard changes</button>
+                        <button type="submit" form="editProfileForm" class="btn btn-primary">Save Changes</button>
+                </form>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}
