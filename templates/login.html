@@ -5,6 +5,7 @@
 {% block content %}
 
 <form action="/login" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="col-12 col-md-6 col-lg-4 p-5 mt-4 mx-auto rounded shadow bg-body-tertiary">
         <!-- Username input -->
         <div class="form-outline mb-4">

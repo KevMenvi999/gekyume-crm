@@ -73,6 +73,7 @@
             <div class="modal-body">
                 <!-- Edit profile form goes here -->
                 <form action="{{ url_for('profile') }}" method="POST" id="editProfileForm">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="mb-3">
                         <label for="username" class="form-label">Full name</label>
                         <input type="text" class="form-control" id="username" name="edit_fullname"

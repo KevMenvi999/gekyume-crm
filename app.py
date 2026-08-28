@@ -3,7 +3,7 @@ from flask_login import LoginManager, UserMixin, login_user, logout_user, login_
 from dotenv import load_dotenv
 import os
 # Import the database and login manager from extensions.py and the User model from models.py
-from extensions import db, login_manager
+from extensions import db, login_manager, csrf
 from models import User, Client
 # Import the wraps function from functools for creating decorators
 from functools import wraps
@@ -36,6 +36,7 @@ def create_app():
     # Initialize the database with the Flask application
     db.init_app(app)
     login_manager.init_app(app)
+    csrf.init_app(app)
 
     # Set the login view for @login_required
     login_manager.login_view = 'login'
