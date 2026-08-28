@@ -40,8 +40,8 @@
         <ul class="nav nav-pills flex-column mb-auto px-2 gap-1">
             <!-- home pill for everyone -->
             {{ nav_pill('/', 'Home', 'bi-house-door-fill', li_class="nav-item w-100") }}
-            <!-- admin and employee pills -->
-            {% if current_user.role in ['admin', 'employee'] %}
+            <!-- admin pills -->
+            {% if current_user.role == 'admin' %}
             {{ nav_pill('/dashboard', 'Dashboard', 'bi-speedometer', li_class="nav-item w-100") }}
             {{ nav_pill('/orders', 'Orders', 'bi-bag', li_class="nav-item w-100") }}
             {{ nav_pill('/products', 'Products', 'bi-cart', li_class="nav-item w-100") }}
@@ -156,7 +156,7 @@
 
             {{ nav_pill('/', 'Home', 'bi-house-door-fill', link_class="d-flex flex-column align-items-center text-center
             p-1") }}
-            {% if current_user.role in ['admin', 'employee'] %}
+            {% if current_user.role == 'admin' %}
             {{ nav_pill('/dashboard', 'Dashboard', 'bi-speedometer', link_class="d-flex flex-column align-items-center
             text-center p-1") }}
             {{ nav_pill('/orders', 'Orders', 'bi-bag', link_class="d-flex flex-column align-items-center text-center

@@ -106,6 +106,7 @@ def create_app():
     # Route to delete a client by ID
     @app.route('/clients/<int:id>/delete', methods=['POST'])
     @login_required
+    @admin_required
     def delete_client(id):
         # Find the client by ID
         client = Client.query.get_or_404(id)
@@ -122,6 +123,7 @@ def create_app():
     # Route to edit a client by ID
     @app.route('/clients/<int:id>/edit', methods=['POST'])
     @login_required
+    @admin_required
     def edit_client(id):
         # Find the client by ID
         client = Client.query.get_or_404(id)
