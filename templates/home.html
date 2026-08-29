@@ -3,6 +3,77 @@
 {% block title %}{{title}}{% endblock %}
 
 {% block content %}
-    <p> Welcome {{current_user.username}}!</p>
+<!-- Hero Section -->
+<section class="d-flex flex-column align-items-center text-center min-vh-100 px-3">
+  <div style="margin-top: 15vh;">
+    <img src="{{ url_for('static', filename='img/gklogo.png') }}" 
+         alt="Gekyume CRM" 
+         class="mb-3 img-fluid" 
+         style="max-width: 100px;">
+    <h1 class="display-3 fw-bold mb-3">Gekyume CRM</h1>
+    <p class="lead text-muted mb-4">Enterprise management without friction.</p>
+    <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+      <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg px-4">Login</a>
+      <a href="#features" class="btn btn-outline-secondary btn-lg px-4">Learn More</a>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="py-5 my-5">
+  <div class="container">
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+      
+      <div class="col">
+        <div class="card h-100 text-center border-0 shadow-sm">
+          <div class="card-body">
+            <i class="bi bi-people fs-1 text-primary mb-3 d-block"></i>
+            <h5 class="card-title">Customer Management</h5>
+            <p class="card-text text-muted small">Centralize your customer information in one place with secure role-based access.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card h-100 text-center border-0 shadow-sm">
+          <div class="card-body">
+            <i class="bi bi-clipboard-data fs-1 text-primary mb-3 d-block"></i>
+            <h5 class="card-title">Order Tracking</h5>
+            <p class="card-text text-muted small">Track the full lifecycle of orders, from creation to final delivery.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card h-100 text-center border-0 shadow-sm">
+          <div class="card-body">
+            <i class="bi bi-graph-up-arrow fs-1 text-primary mb-3 d-block"></i>
+            <h5 class="card-title">Real-time Reports</h5>
+            <p class="card-text text-muted small">Visualize key metrics and make data-driven decisions.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-5 my-5">
+  <div class="container">
+    <div class="p-5 text-center rounded-4 bg-primary bg-gradient text-white">
+      <h3 class="mb-3">Ready to get started?</h3>
+      <p class="mb-4 opacity-75">Get started with Gekyume CRM today.</p>
+      <a href="{{ url_for('login') }}" class="btn btn-light btn-lg px-5 fw-semibold">Get Started</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="py-4 text-center text-muted small border-top">
+  <div class="container">
+    <p class="mb-0">© 2026 Gekyume CRM. Final project CS50.</p>
+  </div>
+</footer>
 {% endblock %}  
 

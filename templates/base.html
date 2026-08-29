@@ -29,7 +29,7 @@
     <aside id="sidebar" class="d-none d-md-flex flex-column flex-shrink-0 py-3 bg-body-tertiary rounded-4 shadow-sm">
 
         <div class="d-flex align-items-center ms-1">
-            <a href="/" class="text-decoration-none d-flex align-items-center mb-2 ms-1 link-body-emphasis">
+            <a href="{{ url_for('dashboard') }}" class="text-decoration-none d-flex align-items-center mb-2 ms-1 link-body-emphasis">
                 <img src="{{ url_for('static', filename='img/gklogo.png') }}" alt="logo" width="50" height="50">
                 <span class="nav-text ms-2 fw-bold fs-6"> Gekyume CRM</span>
             </a>
@@ -39,10 +39,9 @@
 
         <ul class="nav nav-pills flex-column mb-auto px-2 gap-1">
             <!-- home pill for everyone -->
-            {{ nav_pill('/', 'Home', 'bi-house-door-fill', li_class="nav-item w-100") }}
+            {{ nav_pill('/dashboard', 'Dashboard', 'bi-speedometer', li_class="nav-item w-100") }}
             <!-- admin pills -->
             {% if current_user.role == 'admin' %}
-            {{ nav_pill('/dashboard', 'Dashboard', 'bi-speedometer', li_class="nav-item w-100") }}
             {{ nav_pill('/orders', 'Orders', 'bi-bag', li_class="nav-item w-100") }}
             {{ nav_pill('/products', 'Products', 'bi-cart', li_class="nav-item w-100") }}
             {{ nav_pill('/clients', 'Clients', 'bi-people', li_class="nav-item w-100") }}
@@ -82,7 +81,7 @@
             <nav class="navbar bg-body-tertiary p-4 rounded-4 shadow-sm">
                 <div class="container-fluid align-items-center">
                     <div class="d-flex align-items-center {% if current_user.is_authenticated %} d-md-none {% endif %}">
-                        <a href="{% if current_user.is_authenticated %}/{% else %}/login{% endif %}"
+                        <a href="{% if current_user.is_authenticated %}/dashboard{% else %}/{% endif %}"
                             class="text-decoration-none d-flex align-items-center ms-1 link-body-emphasis">
                             <img src="{{ url_for('static', filename='img/gklogo.png') }}" alt="logo" width="50"
                                 height="50">
@@ -153,12 +152,9 @@
     <nav class="navbar fixed-bottom bg-body-tertiary d-md-none border-top shadow-lg pb-3 pt-2 rounded-4 gap-2">
 
         <ul class="nav nav-pills w-100 justify-content-around align-items-center px-2 m-0">
-
-            {{ nav_pill('/', 'Home', 'bi-house-door-fill', link_class="d-flex flex-column align-items-center text-center
-            p-1") }}
-            {% if current_user.role == 'admin' %}
             {{ nav_pill('/dashboard', 'Dashboard', 'bi-speedometer', link_class="d-flex flex-column align-items-center
             text-center p-1") }}
+            {% if current_user.role == 'admin' %}
             {{ nav_pill('/orders', 'Orders', 'bi-bag', link_class="d-flex flex-column align-items-center text-center
             p-1") }}
             {{ nav_pill('/products', 'Products', 'bi-cart', link_class="d-flex flex-column align-items-center

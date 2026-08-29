@@ -52,13 +52,14 @@ def create_app():
         db.create_all()
 
     @app.route('/')
-    @login_required
     def home():
+        # If the user is already authenticated, redirect them to the dashboard
+        if current_user.is_authenticated:
+            return redirect(url_for('dashboard'))   
         return render_template("home.html", title="Home")
 
     @app.route('/dashboard')
     @login_required
-    @admin_required
     def dashboard():
         return render_template("dashboard.html", title="Dashboard")
 
@@ -252,6 +253,9 @@ def create_app():
 
     @app.route('/login', methods=['GET', 'POST'])
     def login():
+        # If the user is already authenticated, redirect them to the dashboard
+        if current_user.is_authenticated:
+            return redirect(url_for('dashboard'))
 
         if request.method == 'POST':
             email = request.form.get('email')
@@ -263,7 +267,7 @@ def create_app():
             # Check if the username and password are correct
             if user and user.check_password(password):
                 login_user(user)
-                return redirect("/")
+                return redirect(url_for('dashboard'))
             else:
                 flash('Invalid email or password', 'danger')
                 return redirect(url_for('login'))
