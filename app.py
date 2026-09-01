@@ -7,6 +7,8 @@ from extensions import db, login_manager, csrf
 from models import User, Client
 # Import the wraps function from functools for creating decorators
 from functools import wraps
+# Import the datetime module for handling date and time
+from datetime import datetime
 
 # Decorator to check if the current user has the 'admin' role
 def admin_required(f):
@@ -61,7 +63,90 @@ def create_app():
     @app.route('/dashboard')
     @login_required
     def dashboard():
-        return render_template("dashboard.html", title="Dashboard")
+        # Variables to catch some statistics for the dashboard
+        has_errors = False
+        
+        # Initialize the admin_stats dictionary with default values
+        admin_stats ={
+        'total_clients': None,
+        'total_users': None,
+        'new_clients_month': None,
+        'pending_orders': None,
+        'recent_activities': None
+        }
+        
+        # Initialize the client_stats dictionary with default values
+        client_stats = {
+        'welcome_message': None,
+        'my_company': None,
+        'my_orders': None,
+        'quick_links': None
+        }
+
+        # if the current user is an admin
+        if current_user.role == 'admin':
+
+            # Get the total number of clients
+            try:
+                admin_stats['total_clients'] = Client.query.count()
+            except Exception:
+                has_errors = True
+            
+            # Get the total number of users
+            try:
+                admin_stats['total_users'] = User.query.count()
+            except Exception:
+                has_errors = True
+
+            # Get the number of new clients added in the current month
+            try:
+                today = datetime.now()
+                first_day_of_month = today.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+                admin_stats['new_clients_month'] = Client.query.filter(Client.created_at >= first_day_of_month).count()
+            except Exception:
+                has_errors = True
+            
+            # Get pending orders (as a badge  that mention is coming soon)
+            try:
+                admin_stats['pending_orders'] = 'Coming Soon'
+            except Exception:
+                has_errors = True
+
+            # Get recent activities (last clients added)
+            try:
+                admin_stats['recent_activities'] = Client.query.order_by(Client.created_at.desc()).limit(5).all()
+            except Exception:
+                has_errors = True
+
+        # if the current user is a client
+        if current_user.role == 'client':
+
+            # Get the welcome message for the client
+            client_stats['welcome_message'] = f"Welcome back, {current_user.username}!"
+
+            
+            # Get the company name associated with the client
+            try:
+                client_profile = Client.query.filter_by(user_id=current_user.id).first()
+                client_stats['my_company'] = client_profile.company if client_profile else None
+            except Exception:
+                has_errors = True
+            
+            # Get the number of orders placed by the client (as a badge that mention is coming soon)
+            try:
+                client_stats['my_orders'] = 'Coming Soon'
+            except Exception:
+                has_errors = True
+            
+            # Get quick links for the client (as a badge that mention is coming soon)
+            try:
+                client_stats['quick_links'] = 'Coming Soon'
+            except Exception:
+                has_errors = True
+
+
+        return render_template("dashboard.html", title="Dashboard", admin_stats=admin_stats, client_stats=client_stats, has_errors=has_errors)
+
 
     @app.route('/clients', methods=['GET', 'POST'])
     @login_required

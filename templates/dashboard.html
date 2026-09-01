@@ -3,6 +3,209 @@
 {% block title %}{{title}}{% endblock %}
 
 {% block content %}
-    <p> Hey {{current_user.username}}!, this is your dashboard.</p>
-{% endblock %}  
 
+<!-- Dashboard Content -->
+ <!-- Admin view -->
+{% if current_user.role == 'admin' %}
+<div class="container-fluid py-4">
+
+    <!-- alerts when a error appears -->
+    {% if has_errors %}
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        Some data could not be retrieved. Please check the logs for more details.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <!-- welcome message -->
+    <div class="mb-4">
+        <h4 class="fw-bold mb-1">Welcome back, {{ current_user.username.split(' ')[0]}}</h4>
+        <p class="text-muted mb-0">Here's what's happening in your CRM today.</p>
+    </div>
+
+    <!-- KPIs Row -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-4 g-3 mb-4">
+
+        <!-- KPI 1: Total Clients -->
+        <div class="col">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h3 class="fs-2 fw-bold mb-0">
+                            {% if admin_stats.total_clients is not none %}
+                            {{ admin_stats.total_clients }}
+                            {% else %}
+                            <span class="text-muted fst-italic">—</span>
+                            {% endif %}
+                        </h3>
+                        <i class="bi bi-people fs-3 text-primary opacity-50"></i>
+                    </div>
+                    <p class="text-muted small mt-2 mb-0">Total Clients</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 2: Total Users -->
+        <div class="col">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h3 class="fs-2 fw-bold mb-0">
+                            {% if admin_stats.total_users is not none %}
+                            {{ admin_stats.total_users }}
+                            {% else %}
+                            <span class="text-muted fst-italic">—</span>
+                            {% endif %}
+                        </h3>
+                        <i class="bi bi-person-check fs-3 text-primary opacity-50"></i>
+                    </div>
+                    <p class="text-muted small mt-2 mb-0">Total Users</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 3: New Clients This Month -->
+        <div class="col">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h3 class="fs-2 fw-bold mb-0">
+                            {% if admin_stats.new_clients_month is not none %}
+                            {{ admin_stats.new_clients_month }}
+                            {% else %}
+                            <span class="text-muted fst-italic">—</span>
+                            {% endif %}
+                        </h3>
+                        <i class="bi bi-person-plus fs-3 text-primary opacity-50"></i>
+                    </div>
+                    <p class="text-muted small mt-2 mb-0">New Clients This Month</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI 4: Pending Orders (Coming Soon) -->
+        <div class="col">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h3 class="fs-2 fw-bold mb-0">
+                            <span class="badge bg-secondary">{{ admin_stats.pending_orders }}</span>
+                        </h3>
+                        <i class="bi bi-clipboard-data fs-3 text-primary opacity-50"></i>
+                    </div>
+                    <p class="text-muted small mt-2 mb-0">Pending Orders</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Recent Activities Section -->
+    <!-- Recent Activity -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <h5 class="card-title fw-bold mb-3">Recent Activity</h5>
+
+            {% if admin_stats.recent_activities %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-primary-subtle">
+                        <tr>
+                            <th class="text-muted small fw-semibold">Name</th>
+                            <th class="text-muted small fw-semibold">Company</th>
+                            <th class="text-muted small fw-semibold text-end">Date Registered</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for client in admin_stats.recent_activities %}
+                        <tr>
+                            <td class="fw-medium">{{ client.name }}</td>
+                            <td class="text-muted">{{ client.company or '—' }}</td>
+                            <td class="text-muted text-end small">
+                                {{ client.created_at.strftime('%d %b, %Y') }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted fst-italic mb-0">No recent activity to display.</p>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+{% else %}
+
+<!-- Client View -->
+<div class="container-fluid py-4">
+    
+    {% if has_errors %}
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        Some data could not be loaded. Please try refreshing the page.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endif %}
+
+    <div class="row row-cols-1 row-cols-lg-2 g-4">
+        
+        <!-- Welcome Card -->
+        <div class="col">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body d-flex flex-column justify-content-center">
+                    <h5 class="fw-bold mb-1">{{ client_stats.welcome_message }}</h5>
+                    <p class="text-muted mb-0">
+                        {% if client_stats.my_company %}
+                            <i class="bi bi-building me-1"></i>{{ client_stats.my_company }}
+                        {% else %}
+                            <span class="fst-italic">—</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions Card -->
+        <div class="col">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="fw-bold text-muted text-uppercase small mb-3">Quick Actions</h6>
+                    <div class="list-group">
+                        <a href="{{ url_for('profile') }}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-person-gear me-2 text-primary"></i>Edit Profile</span>
+                            <i class="bi bi-chevron-right small text-muted"></i>
+                        </a>
+                        <li class="list-group-item d-flex justify-content-between align-items-center text-muted">
+                            <span><i class="bi bi-box-seam me-2"></i>My Orders</span>
+                            <span class="badge bg-secondary rounded-pill">Soon</span>
+                        </li>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Orders Placeholder Card -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-4">
+                    <i class="bi bi-box-seam fs-1 text-muted opacity-25 mb-3 d-block"></i>
+                    <h5 class="text-muted">My Orders</h5>
+                    <p class="text-muted small mb-0">You don't have any orders yet. This feature is coming soon.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endblock %}
