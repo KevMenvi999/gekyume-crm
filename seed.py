@@ -8,7 +8,7 @@ app = create_app()
 
 with app.app_context():
     # Check if the user already exists in the database
-    existing_user = User.query.filter_by(username='kev').first()
+    existing_user = User.query.filter_by(email='kev@gekyume.com').first()
 
 
     if not existing_user:

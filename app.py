@@ -154,56 +154,75 @@ def create_app():
     def clients():
         # Handle form submission for adding a new client
         if request.method == 'POST':
-            # handle form submission for adding a new client
-            name = request.form.get('fullname')
-            email = request.form.get('email')
-            password = request.form.get('password')
-            company = request.form.get('company')
-            phone = request.form.get('phone')
-            address = request.form.get('address')
+            try:
+                # handle form submission for adding a new client
+                name = request.form.get('fullname')
+                email = request.form.get('email')
+                password = request.form.get('password')
+                company = request.form.get('company')
+                phone = request.form.get('phone')
+                address = request.form.get('address')
 
-            if not name or not email or not password:
-                flash('Please fill in all required fields', 'danger')
+                if not name or not email or not password:
+                    flash('Please fill in all required fields', 'danger')
+                    return redirect(url_for('clients'))
+                
+                # Check if the username or email already exists
+                if User.query.filter_by(email = email).first():
+                    flash('Email already exists', 'danger')
+                    return redirect(url_for('clients'))
+
+                # Create a new user and client
+                new_user = User(username=name, email=email, role='client')
+                new_user.set_password(password)
+
+                # Create a new client associated with the user
+                new_client = Client(name=name, company=company, phone=phone, address=address, user=new_user)
+                
+                # Add the new user and client to the database and commit the changes
+                db.session.add_all([new_user, new_client])
+                db.session.commit()
+
+                #flash a success message and redirect to the clients page
+                flash('Client added successfully', 'success')
+                return redirect(url_for('clients'))
+            except Exception as e:
+                # rollback the session in case of an error
+                db.session.rollback()
+                flash('An error occurred while adding the client. Please try again.', 'danger')
+                print(e)
                 return redirect(url_for('clients'))
             
-            # Check if the username or email already exists
-            if User.query.filter_by(email = email).first():
-                flash('Email already exists', 'danger')
-                return redirect(url_for('clients'))
-
-            # Create a new user and client
-            new_user = User(username=name, email=email, role='client')
-            new_user.set_password(password)
-
-            # Create a new client associated with the user
-            new_client = Client(name=name, company=company, phone=phone, address=address, user=new_user)
-            
-            # Add the new user and client to the database and commit the changes
-            db.session.add_all([new_user, new_client])
-            db.session.commit()
-
-            #flash a success message and redirect to the clients page
-            flash('Client added successfully', 'success')
-            return redirect(url_for('clients'))
-
         # Render the clients page with the list of clients
-        clients = Client.query.all()
+        try:
+            clients = Client.query.all()
+        except Exception as e:
+            clients = []
+            print(e)
+            flash('An error occurred while fetching the clients. Please try again.', 'danger')
         return render_template("clients.html", title="Clients", clients=clients) 
+    
     
     # Route to delete a client by ID
     @app.route('/clients/<int:id>/delete', methods=['POST'])
     @login_required
     @admin_required
     def delete_client(id):
-        # Find the client by ID
-        client = Client.query.get_or_404(id)
-        user = client.user
-        # Delete the associated user and client from the database
-        db.session.delete(client)
-        db.session.delete(user)
-        db.session.commit()
-        # flash a success message and redirect to the clients page
-        flash('Client deleted successfully', 'success')
+        try:
+            # Find the client by ID
+            client = Client.query.get_or_404(id)
+            user = client.user
+            # Delete the associated user and client from the database
+            db.session.delete(client)
+            db.session.delete(user)
+            db.session.commit()
+            # flash a success message and redirect to the clients page
+            flash('Client deleted successfully', 'success')
+        except Exception as e:
+            # rollback the session in case of an error
+            db.session.rollback()
+            flash('An error occurred while deleting the client. Please try again.', 'danger')
+            print(e)
         return redirect(url_for('clients'))
 
 
@@ -212,19 +231,27 @@ def create_app():
     @login_required
     @admin_required
     def edit_client(id):
-        # Find the client by ID
-        client = Client.query.get_or_404(id)
+        try:
+            # Find the client by ID
+            client = Client.query.get_or_404(id)
 
-        # modify the client attributes based on the form data
-        client.name = request.form.get('edit_name')
-        client.company = request.form.get('edit_company')
-        client.phone = request.form.get('edit_phone')
-        client.address = request.form.get('edit_address')
+            # modify the client attributes based on the form data
+            client.name = request.form.get('edit_name')
+            client.company = request.form.get('edit_company')
+            client.phone = request.form.get('edit_phone')
+            client.address = request.form.get('edit_address')
 
-        db.session.commit()
-        # flash a success message and redirect to the clients page
-        flash('Client updated successfully', 'success')
+            db.session.commit()
+            # flash a success message and redirect to the clients page
+            flash('Client updated successfully', 'success')
+        except Exception as e:
+            # rollback the session in case of an error
+            db.session.rollback()
+            flash('An error occurred while updating the client. Please try again.', 'danger')
+            print(e)
+
         return redirect(url_for('clients'))
+
 
     @app.route('/profile', methods=['GET', 'POST'])
     @login_required
@@ -345,21 +372,24 @@ def create_app():
         if request.method == 'POST':
             email = request.form.get('email')
             password = request.form.get('password')
+            try:
+                # Query the user from the database based on the provided email
+                user = User.query.filter_by(email=email).first()
 
-            # Query the user from the database based on the provided email
-            user = User.query.filter_by(email=email).first()
-
-            # Check if the username and password are correct
-            if user and user.check_password(password):
-                login_user(user)
-                return redirect(url_for('dashboard'))
-            else:
-                flash('Invalid email or password', 'danger')
+                # Check if the username and password are correct
+                if user and user.check_password(password):
+                    login_user(user)
+                    return redirect(url_for('dashboard'))
+                else:
+                    flash('Invalid email or password', 'danger')
+                    return redirect(url_for('login'))
+            except Exception as e:
+                flash('An error occurred while logging in. Please try again.', 'danger')
+                print(e)
                 return redirect(url_for('login'))
-            
 
-        else:
-            return render_template("login.html", title="Login")    
+        # Render the login page for GET requests
+        return render_template("login.html", title="Login")    
         
 
     @app.route('/logout')
