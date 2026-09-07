@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 import os
 # Import the database and login manager from extensions.py and the User model from models.py
 from extensions import db, login_manager, csrf
-from models import User, Client
+from models import User, Client, Product
 # Import the wraps function from functools for creating decorators
 from functools import wraps
 # Import the datetime module for handling date and time
@@ -350,12 +350,117 @@ def create_app():
     def my_orders():
         return render_template("my_orders.html", title="My Orders")
 
-    @app.route('/products')
+
+    @app.route('/products', methods=['GET', 'POST'])
+    @login_required
+    def products():
+        if request.method == 'POST':
+            # Check if the current user has the 'admin' role before allowing them to add a product
+            if current_user.role != 'admin':
+                flash('You do not have permission to add products', 'danger')
+                return redirect(url_for('products'))
+
+            # Handle form submission for adding a new product
+            product_name = request.form.get('product_name', '').strip()
+            product_description = request.form.get('product_description', '').strip()
+            product_price = request.form.get('product_price', '0')
+            product_stock = request.form.get('product_stock', '0')
+
+            # Validate the form data
+            if not product_name or not product_price:
+                flash('Product name and price are required', 'danger')
+                return redirect(url_for('products'))
+
+            # Validate that price and stock are non-negative numbers
+            try:
+                price = float(product_price)
+                stock = int(product_stock)
+                if price < 0 or stock < 0:
+                    flash('Price and stock must be non-negative', 'danger')
+                    return redirect(url_for('products'))
+            except ValueError:
+                flash('Invalid price or stock value', 'danger')
+                return redirect(url_for('products'))
+
+            # Use a try/except block to catch any database errors when adding the product
+            try:
+                # Create a new product instance (assuming you have a Product model)
+                new_product = Product(name=product_name, description=product_description if product_description else None, 
+                              price=price, stock=stock)
+                db.session.add(new_product)
+                db.session.commit()
+                flash('Product added successfully', 'success')
+            except Exception as e:
+                db.session.rollback()
+                flash('An error occurred while adding the product. Please try again.', 'danger')
+                print(e)
+
+            return redirect(url_for('products'))
+
+        # Render the products page with the list of products
+        try:
+            products_list = Product.query.order_by(Product.created_at.desc()).all()
+        except Exception as e:
+            products_list = []
+            print(e)
+            flash('An error occurred while fetching the products. Please try again.', 'danger')
+        return render_template("products.html", title="Products", products=products_list)   
+
+
+    @app.route('/products/<int:id>/edit', methods=['POST'])
     @login_required
     @admin_required
-    def products():
-        return render_template("products.html", title="Products")   
+    def edit_product(id):
+        if current_user.role != 'admin':
+            flash('You do not have permission to edit products', 'danger')
+            return redirect(url_for('products'))
+        
+        try:
+            # Find the product by ID
+            product = Product.query.get_or_404(id)
 
+            # modify the product attributes based on the form data
+            product.name = request.form.get('edit_product_name')
+            product.description = request.form.get('edit_product_description')
+            product.price = float(request.form.get('edit_product_price', 0))
+            product.stock = int(request.form.get('edit_product_stock', 0))
+            
+
+            db.session.commit()
+            # flash a success message and redirect to the products page
+            flash('Product updated successfully', 'success')
+        except Exception as e:
+            # rollback the session in case of an error
+            db.session.rollback()
+            flash('An error occurred while updating the product. Please try again.', 'danger')
+            print(e)
+
+        return redirect(url_for('products'))
+
+
+    @app.route('/products/<int:id>/delete', methods=['POST'])
+    @login_required
+    @admin_required
+    def delete_product(id):
+        if current_user.role != 'admin':
+            flash('You do not have permission to delete products', 'danger')
+            return redirect(url_for('products'))
+        
+        try:
+            # Find the product by ID
+            product = Product.query.get_or_404(id)
+            # Delete the product from the database
+            db.session.delete(product)
+            db.session.commit()
+            # flash a success message and redirect to the products page
+            flash('Product deleted successfully', 'success')
+        except Exception as e:
+            # rollback the session in case of an error
+            db.session.rollback()
+            flash('An error ocurred while deleting the product. Please try again.', 'danger')
+
+        return redirect(url_for('products'))
+        
     @app.route('/orders')
     @login_required
     @admin_required

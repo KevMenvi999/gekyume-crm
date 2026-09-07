@@ -40,10 +40,10 @@
         <ul class="nav nav-pills flex-column mb-auto px-2 gap-1">
             <!-- home pill for everyone -->
             {{ nav_pill('/dashboard', 'Dashboard', 'bi-speedometer', li_class="nav-item w-100") }}
+            {{ nav_pill('/products', 'Products', 'bi-cart', li_class="nav-item w-100") }}
             <!-- admin pills -->
             {% if current_user.role == 'admin' %}
             {{ nav_pill('/orders', 'Orders', 'bi-bag', li_class="nav-item w-100") }}
-            {{ nav_pill('/products', 'Products', 'bi-cart', li_class="nav-item w-100") }}
             {{ nav_pill('/clients', 'Clients', 'bi-people', li_class="nav-item w-100") }}
             {% endif %}
             <!-- client pill -->
@@ -154,11 +154,11 @@
         <ul class="nav nav-pills w-100 justify-content-around align-items-center px-2 m-0">
             {{ nav_pill('/dashboard', 'Dashboard', 'bi-speedometer', link_class="d-flex flex-column align-items-center
             text-center p-1") }}
+            {{ nav_pill('/products', 'Products', 'bi-cart', link_class="d-flex flex-column align-items-center
+            text-center p-1") }}
             {% if current_user.role == 'admin' %}
             {{ nav_pill('/orders', 'Orders', 'bi-bag', link_class="d-flex flex-column align-items-center text-center
             p-1") }}
-            {{ nav_pill('/products', 'Products', 'bi-cart', link_class="d-flex flex-column align-items-center
-            text-center p-1") }}
             {{ nav_pill('/clients', 'Clients', 'bi-people', link_class="d-flex flex-column align-items-center
             text-center p-1") }}
             {% endif %}

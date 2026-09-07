@@ -3,7 +3,6 @@
 {% block title %}{{title}}{% endblock %}
 
 {% block content %}
-<p> Hey {{current_user.username}}!, you are on the clients page.</p>
 
 <div class="row justify-content-center">
     <div class="col-12 col-lg-10 col-xl-8">
@@ -90,23 +89,26 @@
                                 <td>{{ client.address or '-' }}</td>
                                 <td>{{ client.created_at.strftime('%Y-%m-%d') }}</td>
                                 <td class="text-end">
-                                    <input type="hidden" name="client_id" value="{{ client.id }}">
-                                    <!-- Button trigger modal -->
-                                    <button class="btn btn-primary" data-bs-toggle="modal"
-                                        data-bs-target="#modal-{{ client.id }}">
-                                        Edit
-                                    </button>
-                                    <form action="{{url_for('delete_client', id=client.id)}}" method="POST" class="d-inline">
-                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger ms-1"
-                                            onclick="return confirm('Are you sure you want to delete this client?')">Delete</button>
-                                    </form>
+                                    <div class="d-flex justify-content-end align-items-center gap-2 flex-nowrap">
+                                        <!-- Button trigger modal -->
+                                        <button class="btn btn-sm btn-primary" data-bs-toggle="modal"
+                                            data-bs-target="#modal-{{ client.id }}">
+                                            Edit
+                                        </button>
+                                        <!-- Formulario de Delete -->
+                                        <form action="{{url_for('delete_client', id=client.id)}}" method="POST"
+                                            class="m-0 p-0">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                onclick="return confirm('Are you sure you want to delete this client?')">Delete</button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                             <!-- Modal -->
                             <div class="modal fade" id="modal-{{ client.id }}" tabindex="-1"
                                 aria-labelledby="modalLabel-{{ client.id }}" aria-hidden="true">
-                                <div class="modal-dialog">
+                                <div class="modal-dialog modal-dialog-centered">
                                     <div class="modal-content">
                                         <div class="modal-header">
                                             <h1 class="modal-title fs-5" id="modalLabel-{{ client.id }}">Edit Client
