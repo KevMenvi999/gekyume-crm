@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 import os
 # Import the database and login manager from extensions.py and the User model from models.py
 from extensions import db, login_manager, csrf
-from models import User, Client, Product
+from models import User, Client, Product, Order, OrderItem
 # Import the wraps function from functools for creating decorators
 from functools import wraps
 # Import the datetime module for handling date and time
@@ -343,13 +343,6 @@ def create_app():
         # get method to retrieve the current user's profile information
         client_profile = Client.query.filter_by(user_id=current_user.id).first()
         return render_template("profile.html", title="Profile", client_profile=client_profile)
-    
-
-    @app.route('/my_orders')
-    @login_required
-    def my_orders():
-        return render_template("my_orders.html", title="My Orders")
-
 
     @app.route('/products', methods=['GET', 'POST'])
     @login_required
@@ -449,7 +442,7 @@ def create_app():
         try:
             # Find the product by ID
             product = Product.query.get_or_404(id)
-            # Delete the product from the database
+            # Delete t@admin_requiredhe product from the database
             db.session.delete(product)
             db.session.commit()
             # flash a success message and redirect to the products page
@@ -463,9 +456,15 @@ def create_app():
         
     @app.route('/orders')
     @login_required
-    @admin_required
     def orders():
-        return render_template("orders.html", title="Orders")
+        if current_user.role == 'admin':
+            # If the user is an admin, fetch all orders
+            all_orders = Order.query.order_by(Order.date_created.desc()).all()
+            return render_template("orders.html", title="Manage Orders", orders=all_orders)
+        else:
+            # The client can only see their own orders
+            client_orders = current_user.client.orders if current_user.client else []
+            return render_template("orders.html", title="My Orders", orders=client_orders)
 
 
     @app.route('/login', methods=['GET', 'POST'])

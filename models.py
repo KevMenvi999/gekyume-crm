@@ -31,7 +31,9 @@ class Client(db.Model):
     address = db.Column(db.String(250), nullable=True)
     created_at = db.Column(db.DateTime, default=db.func.now(), nullable=False)
     # Define a relationship to the User model
-    user = db.relationship('User',backref='client')
+    user = db.relationship('User',backref=db.backref('client', uselist=False))
+    # Define a relationship to the Order model
+    orders = db.relationship('Order', backref='client', lazy=True)
 
 # Define product model for the database
 class Product(db.Model):
@@ -41,3 +43,28 @@ class Product(db.Model):
     price = db.Column(db.Numeric(10, 2), nullable=False)
     stock = db.Column(db.Integer, nullable=False)
     created_at = db.Column(db.DateTime, default=db.func.now(), nullable=False)
+
+
+# Define order model for the database
+class Order(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    client_id = db.Column(db.Integer, db.ForeignKey('client.id'), nullable=False)
+    # automated values for order number and date
+    date_created = db.Column(db.DateTime, default=db.func.now(), nullable=False)
+    status = db.Column(db.String(50), nullable=False, default='Pending')
+    total_amount = db.Column(db.Numeric(10, 2), nullable=False, default=0.00)
+    # define a relationship 1 to many with order items
+    order_items = db.relationship('OrderItem', backref='order', lazy=True, cascade="all, delete-orphan")
+
+
+
+# Define order item model for the database
+class OrderItem(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    order_id = db.Column(db.Integer, db.ForeignKey('order.id'), nullable=False)
+    product_id = db.Column(db.Integer, db.ForeignKey('product.id'), nullable=False)
+    quantity = db.Column(db.Integer, nullable=False, default=1)
+    # price is stored at the time of order to avoid issues with price changes
+    price = db.Column(db.Numeric(10, 2), nullable=False)
+    # relationship to product model
+    product = db.relationship('Product', backref='order_items')

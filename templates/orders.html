@@ -1,8 +1,48 @@
 {% extends "base.html" %}
 
-{% block title %}{{title}}{% endblock %}
+{% block title %}{{ title }}{% endblock %}
 
 {% block content %}
-    <p> Hey {{current_user.username}}!, you are on the orders page.</p>
-{% endblock %}  
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10 col-xl-8">
+            
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 mb-0">
+                        {% if current_user.role == 'admin' %}
+                            Manage All Orders
+                        {% else %}
+                            My Purchase History
+                        {% endif %}
+                    </h1>
+                    <p class="text-muted small mb-0">
+                        {% if current_user.role == 'admin' %}
+                            Review and update all customer transactions in the system.
+                        {% else %}
+                            View the status and details of your past purchases.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
 
+            <!-- Empty State -->
+            <div class="card border-0 shadow-sm py-5 text-center">
+                <div class="card-body text-muted">
+                    <i class="bi bi-inbox display-5 d-block mb-3 opacity-50"></i>
+                    <h5 class="fw-normal">No orders found</h5>
+                    <p class="small mb-0">
+                        {% if current_user.role == 'admin' %}
+                            There are no customer orders registered in the system yet.
+                        {% else %}
+                            You haven't placed any orders yet. Visit the products catalog to make your first purchase!
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
