@@ -6,43 +6,178 @@
 <div class="container py-4">
     <div class="row justify-content-center">
         <div class="col-12 col-lg-10 col-xl-8">
-            
+
             <!-- Header -->
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <div>
                     <h1 class="h3 mb-0">
                         {% if current_user.role == 'admin' %}
-                            Manage All Orders
+                        Manage All Orders
                         {% else %}
-                            My Purchase History
+                        My Purchase History
                         {% endif %}
                     </h1>
                     <p class="text-muted small mb-0">
                         {% if current_user.role == 'admin' %}
-                            Review and update all customer transactions in the system.
+                        Review and update all customer transactions in the system.
                         {% else %}
-                            View the status and details of your past purchases.
+                        View the status and details of your past purchases.
                         {% endif %}
                     </p>
                 </div>
             </div>
 
-            <!-- Empty State -->
+            {% if orders %}
+            <!-- Table Container -->
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="border-bottom">
+                                <tr class="text-muted small">
+                                    <th scope="col" class="ps-4 py-3">ORDER ID</th>
+                                    {% if current_user.role == 'admin' %}
+                                    <th scope="col" class="py-3">CLIENT</th>
+                                    {% endif %}
+                                    <th scope="col" class="py-3">DATE</th>
+                                    <th scope="col" class="py-3">STATUS</th>
+                                    <th scope="col" class="py-3">TOTAL AMOUNT</th>
+                                    <th scope="col" class="text-end py-3 pe-4">ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                <tr>
+                                    <td class="ps-4 fw-semibold">#{{ order.id }}</td>
+
+                                    {% if current_user.role == 'admin' %}
+                                    <td>{{ order.client.user.username if order.client and order.client.user else
+                                        'Unknown' }}</td>
+                                    {% endif %}
+
+                                    <td class="text-muted small">{{ order.date_created.strftime('%Y-%m-%d %H:%M') }}
+                                    </td>
+
+                                    <td>
+                                        {% if order.status == 'Pending' %}
+                                        <span
+                                            class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill">Pending</span>
+                                        {% elif order.status == 'Processing' %}
+                                        <span
+                                            class="badge bg-info-subtle text-info border border-info-subtle rounded-pill">Processing</span>
+                                        {% elif order.status == 'Completed' %}
+                                        <span
+                                            class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">Completed</span>
+                                        {% else %}
+                                        <span
+                                            class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">Cancelled</span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="fw-bold text-success">$ {{ "%.2f"|format(order.total_amount) }}</td>
+
+                                    <td class="text-end pe-4">
+                                        <div class="d-flex justify-content-end align-items-center gap-2">
+                                            <!-- details is visible to all users -->
+                                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                                data-bs-toggle="modal" data-bs-target="#orderModal-{{ order.id }}">
+                                                <i class="bi bi-eye"></i> Details
+                                            </button>
+
+                                            <!-- status controls (visible only to admin) -->
+                                            {% if current_user.role == 'admin' %}
+                                            <form action="{{ url_for('update_order_status', id=order.id) }}"
+                                                method="POST" class="m-0 d-flex gap-1">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <select name="status" class="form-select form-select-sm"
+                                                    style="width: 120px;">
+                                                    <option value="Pending" {% if order.status=='Pending' %}selected{%
+                                                        endif %}>Pending</option>
+                                                    <option value="Processing" {% if order.status=='Processing'
+                                                        %}selected{% endif %}>Processing</option>
+                                                    <option value="Completed" {% if order.status=='Completed'
+                                                        %}selected{% endif %}>Completed</option>
+                                                    <option value="Cancelled" {% if order.status=='Cancelled'
+                                                        %}selected{% endif %}>Cancelled</option>
+                                                </select>
+                                                <button type="submit" class="btn btn-sm btn-success"
+                                                    title="Save Status">
+                                                    <i class="bi bi-check-lg"></i>
+                                                </button>
+                                            </form>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            {% else %}
+            <!-- empty state -->
             <div class="card border-0 shadow-sm py-5 text-center">
                 <div class="card-body text-muted">
                     <i class="bi bi-inbox display-5 d-block mb-3 opacity-50"></i>
                     <h5 class="fw-normal">No orders found</h5>
                     <p class="small mb-0">
                         {% if current_user.role == 'admin' %}
-                            There are no customer orders registered in the system yet.
+                        There are no customer orders registered in the system yet.
                         {% else %}
-                            You haven't placed any orders yet. Visit the products catalog to make your first purchase!
+                        You haven't placed any orders yet. Visit the products catalog to make your first purchase!
                         {% endif %}
                     </p>
                 </div>
             </div>
+            {% endif %}
 
         </div>
     </div>
 </div>
+
+<!-- Modal for each order -->
+{% for order in orders %}
+<div class="modal fade" id="orderModal-{{ order.id }}" tabindex="-1" aria-labelledby="orderModalLabel-{{ order.id }}"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-bottom-0">
+                <h5 class="modal-title fw-bold" id="orderModalLabel-{{ order.id }}">Order Details #{{ order.id }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body py-0">
+                <p class="text-muted small mb-3">Placed on: {{ order.date_created.strftime('%Y-%m-%d %H:%M') }}</p>
+                <h6 class="fw-bold mb-2">Products included:</h6>
+                <ul class="list-group mb-3">
+                    {% for item in order.order_items %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                        <div>
+                            <!-- product name -->
+                            <span class="fw-semibold">{{ item.product.name if item.product.name else 'Product removed' }}</span>
+                            <span class="text-muted small d-block">Unit price: $ {{ "%.2f"|format(item.price) }}</span>
+                        </div>
+                        <div class="text-end">
+                            <!-- quantity and subtotal -->
+                            <span class="badge bg-primary rounded-pill px-3 py-2 fs-6 mb-1">x{{ item.quantity }}</span>
+                            <span class="text-muted small d-block">Subtotal: <strong class="text-dark">$ {{
+                                    "%.2f"|format(item.price * item.quantity) }}</strong></span>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <div class="d-flex justify-content-between align-items-center fw-bold fs-5 pt-2 border-top">
+                    <span>Total:</span>
+                    <span class="text-success">$ {{ "%.2f"|format(order.total_amount) }}</span>
+                </div>
+            </div>
+            <div class="modal-footer border-top-0 pt-3">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
 {% endblock %}

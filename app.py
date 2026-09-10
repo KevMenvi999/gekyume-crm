@@ -108,7 +108,8 @@ def create_app():
             
             # Get pending orders (as a badge  that mention is coming soon)
             try:
-                admin_stats['pending_orders'] = 'Coming Soon'
+                pending_orders = Order.query.filter_by(status='Pending').count()
+                admin_stats['pending_orders'] = pending_orders
             except Exception:
                 has_errors = True
 
@@ -132,9 +133,10 @@ def create_app():
             except Exception:
                 has_errors = True
             
-            # Get the number of orders placed by the client (as a badge that mention is coming soon)
+            # Get a summary of the client's orders
             try:
-                client_stats['my_orders'] = 'Coming Soon'
+                client_orders = Order.query.filter_by(client_id=client_profile.id).order_by(Order.date_created.desc()).limit(3).all() if client_profile else []
+                client_stats['my_orders'] = client_orders
             except Exception:
                 has_errors = True
             
@@ -404,9 +406,6 @@ def create_app():
     @login_required
     @admin_required
     def edit_product(id):
-        if current_user.role != 'admin':
-            flash('You do not have permission to edit products', 'danger')
-            return redirect(url_for('products'))
         
         try:
             # Find the product by ID
@@ -435,9 +434,6 @@ def create_app():
     @login_required
     @admin_required
     def delete_product(id):
-        if current_user.role != 'admin':
-            flash('You do not have permission to delete products', 'danger')
-            return redirect(url_for('products'))
         
         try:
             # Find the product by ID
@@ -454,6 +450,80 @@ def create_app():
 
         return redirect(url_for('products'))
         
+    @app.route('/products/<int:id>/buy', methods=['POST'])
+    @login_required
+    def buy_product(id):
+
+        # Check if the current user has the 'client' role before allowing them to buy a product
+        if current_user.role != 'client':
+            flash('You do not have permission to buy products', 'danger')
+            return redirect(url_for('products'))
+
+        # verify if curent user has a client profile
+        client = current_user.client
+        if not client:
+            flash('Client profile not found. Please contact support.', 'danger')
+            return redirect(url_for('products'))
+
+        # Find the product by ID and check if it is in stock
+        product = Product.query.get_or_404(id)
+
+        # capture quantity from the form, default to 1 if not provided
+        try:
+            quantity = int(request.form.get('quantity', 1))
+        except ValueError:
+            quantity = 1
+
+        if quantity <= 0:
+            flash('Invalid quantity value', 'danger')
+            return redirect(url_for('products'))
+
+        if quantity > product.stock:
+            flash(f'Not enough stock available. Only {product.stock} units left.', 'danger')
+            return redirect(url_for('products'))
+
+        
+        
+        # Use a try/except block to catch any database errors when buying the product
+        try:
+            # calculate the total amount for the order based on the product price and quantity
+            total_price = product.price * quantity
+
+            # create a new order and order item
+            new_order = Order(
+                client_id=client.id,
+                status='Pending',
+                total_amount=total_price
+            )
+            # create a new order item for the product being purchased
+            db.session.add(new_order)
+            db.session.flush()  # Flush to get the new order ID
+
+            # create a new order item for the product being purchased
+            order_item = OrderItem(
+                order_id=new_order.id,
+                product_id=product.id,
+                quantity=quantity,
+                price=product.price
+            )
+            # add the order item to the session and commit the changes
+            db.session.add(order_item)
+            # reduce the stock of the product by 1
+            product.stock -= 1
+            # commit the changes to the database
+            db.session.commit()
+            flash('Product purchased successfully', 'success')
+            # redirect to the orderds page to show the user's orders
+            return redirect(url_for('orders'))
+        except Exception as e:
+            # rollback the session in case of an error
+            db.session.rollback()
+            flash('An error occurred while processing the purchase. Please try again.', 'danger')
+            print(e)
+            return redirect(url_for('products'))
+
+            
+
     @app.route('/orders')
     @login_required
     def orders():
@@ -465,6 +535,34 @@ def create_app():
             # The client can only see their own orders
             client_orders = current_user.client.orders if current_user.client else []
             return render_template("orders.html", title="My Orders", orders=client_orders)
+
+
+    @app.route('/orders/<int:id>/update_status', methods=['POST'])
+    @login_required
+    @admin_required
+    def update_order_status(id):
+        # find the order by ID and update its status based on the form data
+        order = Order.query.get_or_404(id)
+
+        # capture the new status from the form data
+        new_status = request.form.get('status')
+        # create a list of valid statuses for the order
+        valid_statuses = ['Pending', 'Processing', 'Completed', 'Cancelled']
+
+        if new_status in valid_statuses:
+            try:
+                order.status = new_status
+                db.session.commit()
+                flash(f'Order #{order.id} status updated to {new_status}', 'success')
+            except Exception as e:
+                db.session.rollback()
+                flash('An error occurred while updating the order status. Please try again.', 'danger')
+                print(e)
+        else:
+            flash('Invalid status value', 'danger')
+
+        return redirect(url_for('orders'))
+
 
 
     @app.route('/login', methods=['GET', 'POST'])
