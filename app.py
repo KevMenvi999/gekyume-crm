@@ -526,7 +526,7 @@ def create_app():
             return render_template("orders.html", title="Manage Orders", orders=all_orders)
         else:
             # The client can only see their own orders
-            client_orders = current_user.client.orders if current_user.client else []
+            client_orders = Order.query.filter_by(client_id=current_user.client.id).order_by(Order.date_created.desc()).all() if current_user.client else []
             return render_template("orders.html", title="My Orders", orders=client_orders)
 
 
