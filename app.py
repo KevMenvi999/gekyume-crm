@@ -80,7 +80,6 @@ def create_app():
         'welcome_message': None,
         'my_company': None,
         'my_orders': None,
-        'quick_links': None
         }
 
         # if the current user is an admin
@@ -140,12 +139,6 @@ def create_app():
             except Exception:
                 has_errors = True
             
-            # Get quick links for the client (as a badge that mention is coming soon)
-            try:
-                client_stats['quick_links'] = 'Coming Soon'
-            except Exception:
-                has_errors = True
-
 
         return render_template("dashboard.html", title="Dashboard", admin_stats=admin_stats, client_stats=client_stats, has_errors=has_errors)
 
