@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request, render_template, flash, redirect, session, url_for
+from flask import Flask, app, jsonify, request, render_template, flash, redirect, session, url_for
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 from dotenv import load_dotenv
 import os
@@ -502,7 +502,7 @@ def create_app():
             # add the order item to the session and commit the changes
             db.session.add(order_item)
             # reduce the stock of the product by 1
-            product.stock -= 1
+            product.stock -= quantity
             # commit the changes to the database
             db.session.commit()
             flash('Product purchased successfully', 'success')
@@ -536,7 +536,6 @@ def create_app():
     def update_order_status(id):
         # find the order by ID and update its status based on the form data
         order = Order.query.get_or_404(id)
-
         # capture the new status from the form data
         new_status = request.form.get('status')
         # create a list of valid statuses for the order
@@ -544,13 +543,29 @@ def create_app():
 
         if new_status in valid_statuses:
             try:
+
+                # lock the status when its cancelled or completed, so it cannot be changed again
+                if order.status in ['Cancelled', 'Completed']:
+                    flash(f'Order #{order.id} status cannot be changed as it is already {order.status}', 'danger')
+                    return redirect(url_for('orders'))
+
+                # refill the stock if the order is being cancelled
+                if new_status == 'Cancelled' and order.status != 'Cancelled':
+                    # refill the stock for each item in the order
+                    for item in order.order_items:
+                        # check if the product exists before updating the stock
+                        if item.product:
+                            # update the stock of the product by adding back the quantity from the order item
+                            item.product.stock += item.quantity
+                  
                 order.status = new_status
                 db.session.commit()
                 flash(f'Order #{order.id} status updated to {new_status}', 'success')
             except Exception as e:
                 db.session.rollback()
+                # new way to see error in the logs, instead of printing it to the console
+                app.logger.error(f'Error updating order status: {e}')
                 flash('An error occurred while updating the order status. Please try again.', 'danger')
-                print(e)
         else:
             flash('Invalid status value', 'danger')
 

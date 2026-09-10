@@ -86,11 +86,16 @@
 
                                             <!-- status controls (visible only to admin) -->
                                             {% if current_user.role == 'admin' %}
+                                            <!-- Implement and onsubmit to handle the form submission -->
                                             <form action="{{ url_for('update_order_status', id=order.id) }}"
-                                                method="POST" class="m-0 d-flex gap-1">
+                                                method="POST" class="m-0 d-flex gap-1" onsubmit="return confirm('Are you sure you want to update this order? If you cancel it, the action cannot be undone.');">
+
                                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                                <select name="status" class="form-select form-select-sm"
-                                                    style="width: 120px;">
+
+                                                <!-- if the order is already completed or cancelled, the status cannot be changed -->
+                                                <select name="status" class="form-select form-select-sm"onsubmit="return confirm('Are you sure you want to update this order? If you cancel it, the action cannot be undone.');"
+                                                    style="width: 120px;" {% if order.status in
+                                                    ['Completed', 'Cancelled' ] %} disabled {% endif %}>
                                                     <option value="Pending" {% if order.status=='Pending' %}selected{%
                                                         endif %}>Pending</option>
                                                     <option value="Processing" {% if order.status=='Processing'
@@ -100,8 +105,9 @@
                                                     <option value="Cancelled" {% if order.status=='Cancelled'
                                                         %}selected{% endif %}>Cancelled</option>
                                                 </select>
+
                                                 <button type="submit" class="btn btn-sm btn-success"
-                                                    title="Save Status">
+                                                    title="Save Status" {% if order.status in ['Completed', 'Cancelled'] %} disabled {% endif %}>
                                                     <i class="bi bi-check-lg"></i>
                                                 </button>
                                             </form>
@@ -155,7 +161,8 @@
                     <li class="list-group-item d-flex justify-content-between align-items-center py-3">
                         <div>
                             <!-- product name -->
-                            <span class="fw-semibold">{{ item.product.name if item.product.name else 'Product removed' }}</span>
+                            <span class="fw-semibold">{{ item.product.name if item.product.name else 'Product removed'
+                                }}</span>
                             <span class="text-muted small d-block">Unit price: $ {{ "%.2f"|format(item.price) }}</span>
                         </div>
                         <div class="text-end">
