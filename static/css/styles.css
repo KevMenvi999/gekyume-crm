@@ -59,3 +59,35 @@
 [data-bs-theme="light"] .theme-switch .bi-moon {
     opacity: 0.5;
 }
+
+/* Print Styles */
+@media print {
+    /* 1. hide print physical margins */
+    @page {
+        margin: 0; 
+    }
+    
+    /* 2. remove any inherited height, flexbox, or margin from base.html */
+    html, body, main, .container, .container-fluid, .content-wrapper {
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background-color: white !important;
+    }
+    
+    /* 3. hide the UI that is not needed for printing */
+    nav, .sidebar, footer, .d-print-none { 
+        display: none !important; 
+    }
+    
+    /* 4. add padding directly to the invoice, not the body */
+    .invoice-container {
+        padding: 1.5cm !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+    }
+}

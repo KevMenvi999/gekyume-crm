@@ -572,6 +572,31 @@ def create_app():
         return redirect(url_for('orders'))
 
 
+    @app.route('/orders/<int:id>/invoice')
+    @login_required
+    def view_invoice(id):
+        try:
+            order = Order.query.get_or_404(id)
+            # Check if the current user is allowed to view this invoice
+            if current_user.role == 'client':
+                if not current_user.client or order.client_id != current_user.client.id:
+                    flash('You do not have permission to view this invoice', 'danger')
+                    return redirect(url_for('orders'))
+
+            # Check if the order has an complete status before allowing the invoice to be viewed
+            if order.status != 'Completed':
+                flash('Invoice can only be viewed for completed orders', 'danger')
+                return redirect(url_for('orders'))
+
+            # Render the invoice template with the order data
+            return render_template('invoice.html',title=f'Invoice #{order.id}', order=order)
+
+        except Exception as e:
+            app.logger.error(f'Error viewing invoice: {e}')
+            flash('An error occurred while viewing the invoice. Please try again.', 'danger')
+            return redirect(url_for('orders'))
+
+
 
     @app.route('/login', methods=['GET', 'POST'])
     def login():

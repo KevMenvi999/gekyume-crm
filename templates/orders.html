@@ -84,16 +84,26 @@
                                                 <i class="bi bi-eye"></i> Details
                                             </button>
 
+                                            <!-- invoice button (only if the order is completed ) -->
+                                            {% if order.status == 'Completed' %}
+                                            <a href="{{ url_for('view_invoice', id=order.id) }}"
+                                                class="btn btn-sm btn-outline-success" title="View Invoice">
+                                                <i class="bi bi-file-earmark-text"></i> Invoice
+                                            </a>
+                                            {% endif %}
+
                                             <!-- status controls (visible only to admin) -->
                                             {% if current_user.role == 'admin' %}
                                             <!-- Implement and onsubmit to handle the form submission -->
                                             <form action="{{ url_for('update_order_status', id=order.id) }}"
-                                                method="POST" class="m-0 d-flex gap-1" onsubmit="return confirm('Are you sure you want to update this order? If you cancel it, the action cannot be undone.');">
+                                                method="POST" class="m-0 d-flex gap-1"
+                                                onsubmit="return confirm('Are you sure you want to update this order? If you cancel it, the action cannot be undone.');">
 
                                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                                                 <!-- if the order is already completed or cancelled, the status cannot be changed -->
-                                                <select name="status" class="form-select form-select-sm"onsubmit="return confirm('Are you sure you want to update this order? If you cancel it, the action cannot be undone.');"
+                                                <select name="status" class="form-select form-select-sm"
+                                                    onsubmit="return confirm('Are you sure you want to update this order? If you cancel it, the action cannot be undone.');"
                                                     style="width: 120px;" {% if order.status in
                                                     ['Completed', 'Cancelled' ] %} disabled {% endif %}>
                                                     <option value="Pending" {% if order.status=='Pending' %}selected{%
@@ -106,8 +116,9 @@
                                                         %}selected{% endif %}>Cancelled</option>
                                                 </select>
 
-                                                <button type="submit" class="btn btn-sm btn-success"
-                                                    title="Save Status" {% if order.status in ['Completed', 'Cancelled'] %} disabled {% endif %}>
+                                                <button type="submit" class="btn btn-sm btn-success" title="Save Status"
+                                                    {% if order.status in ['Completed', 'Cancelled' ] %} disabled {%
+                                                    endif %}>
                                                     <i class="bi bi-check-lg"></i>
                                                 </button>
                                             </form>
