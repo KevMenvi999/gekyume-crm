@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}{{title}}{% endblock %}
+
+{% block content %}
+<!-- Search input -->
+<div class="col-md-6 mb-3 mx-auto">
+    <!-- input to search -->
+    <div class="input-group shadow-sm">
+        <input type="search" id="searchInput" class="form-control" placeholder="Search by product, type, or note...">
+        
+        <!-- Clear filter button -->
+        <a href="{{ url_for('movements') }}" 
+           class="btn btn-outline-secondary {% if not request.args.get('product_id') %}disabled{% endif %}">
+            Clear Filter &times;
+        </a>
+    </div>
+</div>
+
+
+
+<!-- table that shows the list of stock movements -->
+<div class="row justify-content-center">
+
+    <div class="col-12 col-lg-10 col-xl-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-3">History of Stock Movements</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Action By</th>
+                                <th>Quantity</th>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            {% if movements %}
+                            {% for movement in movements %}
+                            <tr>
+                                <td>{{ movement.product.name }}</td>
+                                <td>{{ movement.user.username }}</td>
+                                <td>{{ movement.quantity }}</td>
+                                <td>
+                                    {% if movement.type == 'initial' %}
+                                    <span class="badge bg-primary">Initial</span>
+                                    {% else %}
+                                    <span class="badge bg-success">Restock</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ movement.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ movement.note or '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-muted text-center py-4">No movements recorded yet</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

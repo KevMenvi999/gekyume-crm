@@ -31,5 +31,32 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-});
 
+
+
+    /* Script to find or filter movements from movements.html page */
+
+    /* capture the search input and table body */
+    const searchInput = document.getElementById('searchInput')
+    /* it returns a NodeList of all the tr elements inside the table body */
+    const rows = tableBody.querySelectorAll('#tableBody tr')
+
+    if (searchInput) {
+        searchInput.addEventListener('input', () => {
+            const filterText = searchInput.value.toLowerCase();
+            
+            rows.forEach(row => {
+                /* get the text content of the row and convert it to lowercase for case-insensitive comparison */
+                const rowText = row.textContent.toLowerCase();
+                /* check if the row text includes the filter text */
+                if (rowText.includes(filterText)) {
+                    row.style.display = ''; // Show the row
+                } else {
+                    row.style.display = 'none'; // Hide the row
+                }
+            });
+        });
+    }
+
+
+});

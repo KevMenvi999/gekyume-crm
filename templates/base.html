@@ -38,15 +38,16 @@
         <hr class="my-2 mb-4 mx-2">
 
         <ul class="nav nav-pills flex-column mb-auto px-2 gap-1">
-            <!-- home pill for everyone -->
+            <!-- nav pills for sidebar -->
             {{ nav_pill('/dashboard', 'Dashboard', 'bi-speedometer', li_class="nav-item w-100") }}
             {{ nav_pill('/products', 'Products', 'bi-cart', li_class="nav-item w-100") }}
+            {% if current_user.role == 'admin' %}
+            {{ nav_pill('/movements', 'Movements', 'bi-arrow-left-right', li_class="nav-item w-100") }}
+            {% endif %}
             {{ nav_pill('/orders', 'Orders', 'bi-bag', li_class="nav-item w-100") }}
-            <!-- admin pills -->
             {% if current_user.role == 'admin' %}
             {{ nav_pill('/clients', 'Clients', 'bi-people', li_class="nav-item w-100") }}
             {% endif %}
-            <!-- profile pill for everyone -->
             {{ nav_pill('/profile', 'My Profile', 'bi-person-circle', li_class="nav-item w-100") }}
         </ul>
 
@@ -153,14 +154,17 @@
             text-center p-1") }}
             {{ nav_pill('/products', 'Products', 'bi-cart', link_class="d-flex flex-column align-items-center
             text-center p-1") }}
+            <!-- admin pills -->
+            {% if current_user.role == 'admin' %}
+            {{ nav_pill('/movements', 'Movements', 'bi-arrow-left-right', link_class="d-flex flex-column align-items-center
+            text-center p-1") }}
+            {% endif %}
             {{ nav_pill('/orders', 'Orders', 'bi-bag', link_class="d-flex flex-column align-items-center text-center
             p-1") }}
-            <!-- admin pills -->
             {% if current_user.role == 'admin' %}
             {{ nav_pill('/clients', 'Clients', 'bi-people', link_class="d-flex flex-column align-items-center
             text-center p-1") }}
             {% endif %}
-            <!-- profile pill for everyone -->
             {{ nav_pill('/profile', 'Profile', 'bi-person-circle', link_class="d-flex flex-column align-items-center
             text-center p-1") }}
         </ul>

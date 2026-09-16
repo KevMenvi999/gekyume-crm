@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 import os
 # Import the database and login manager from extensions.py and the User model from models.py
 from extensions import db, login_manager, csrf
-from models import User, Client, Product, Order, OrderItem
+from models import User, Client, Product, Order, OrderItem, MovementStock
 # Import the wraps function from functools for creating decorators
 from functools import wraps
 # Import the datetime module for handling date and time
@@ -373,9 +373,29 @@ def create_app():
             # Use a try/except block to catch any database errors when adding the product
             try:
                 # Create a new product instance (assuming you have a Product model)
-                new_product = Product(name=product_name, description=product_description if product_description else None, 
-                              price=price, stock=stock)
+                new_product = Product(
+                    name=product_name, 
+                    description=product_description if product_description else None, 
+                    price=price, 
+                    stock=stock
+                )
                 db.session.add(new_product)
+                
+                # Flush the session to get the new product ID before creating the movement stock record
+                db.session.flush()
+                
+                # If the stock is greater than 0, create a new movement stock record for the initial stock
+                if stock > 0:
+                    new_movement = MovementStock(
+                        product_id=new_product.id,
+                        user_id=current_user.id,
+                        type='initial',
+                        quantity=stock,
+                        note='Initial stock at product creation'
+                    )
+                    db.session.add(new_movement)
+
+                # commit the changes to the database
                 db.session.commit()
                 flash('Product added successfully', 'success')
             except Exception as e:
@@ -399,17 +419,16 @@ def create_app():
     @login_required
     @admin_required
     def edit_product(id):
-        
+
+        # Find the product by ID
+        product = Product.query.get_or_404(id)
+
         try:
-            # Find the product by ID
-            product = Product.query.get_or_404(id)
 
             # modify the product attributes based on the form data
             product.name = request.form.get('edit_product_name')
             product.description = request.form.get('edit_product_description')
             product.price = float(request.form.get('edit_product_price', 0))
-            product.stock = int(request.form.get('edit_product_stock', 0))
-            
 
             db.session.commit()
             # flash a success message and redirect to the products page
@@ -515,6 +534,49 @@ def create_app():
             print(e)
             return redirect(url_for('products'))
 
+
+    @app.route('/products/<int:id>/restock', methods=['POST'])
+    @login_required
+    @admin_required
+    def restock_product(id):
+        #find the product by ID
+        product = Product.query.get_or_404(id)
+
+        # capture the restock quantity from the form, default to 0 if not provided
+        try:
+            # Validate that the restock quantity is a non-negative integer
+            restock_quantity = int(request.form.get('restock_quantity', 0))
+            if restock_quantity <= 0:
+                flash('Restock quantity must be a number greater than 0', 'danger')
+                return redirect(url_for('products'))
+
+            # Update the product stock by adding the restock quantity
+            product.stock += restock_quantity
+
+            # capture the note from the form, default to None if not provided
+            note = request.form.get('restock_note', None)
+            if not note:
+                flash('Restock note is required', 'danger')
+                return redirect(url_for('products'))
+
+            # create a new movement stock record for the restock action
+            new_movement = MovementStock(
+                product_id=product.id,
+                user_id=current_user.id,
+                type='restock',
+                quantity=restock_quantity,
+                note=note
+            )
+            # add the new movement stock record to the session and commit the changes
+            db.session.add(new_movement)
+            db.session.commit()
+
+            flash('Product restocked successfully', 'success')
+            return redirect(url_for('products'))
+        except ValueError:
+            flash('Invalid restock quantity value', 'danger')
+            return redirect(url_for('products'))
+        
             
 
     @app.route('/orders')
@@ -596,7 +658,27 @@ def create_app():
             flash('An error occurred while viewing the invoice. Please try again.', 'danger')
             return redirect(url_for('orders'))
 
+    @app.route('/movements')
+    @login_required
+    @admin_required
+    def movements():
+        # capture the product_id from the query parameters, if provided
+        product_id = request.args.get('product_id')
 
+        try:
+            # if a product_id is provided, filter the movements by that product
+            if product_id:
+                movements_list = MovementStock.query.filter_by(product_id=product_id).order_by(MovementStock.created_at.desc()).all()
+            else:
+                # otherwise (global view), fetch all movements
+                movements_list = MovementStock.query.order_by(MovementStock.created_at.desc()).all()
+        except Exception as e:
+            movements_list = []
+            app.logger.error(f'Error fetching movements: {e}')
+            flash('An error occurred while fetching the movements. Please try again.', 'danger')
+            
+        return render_template("movements.html", title="Stock Movements", movements=movements_list) 
+        
 
     @app.route('/login', methods=['GET', 'POST'])
     def login():

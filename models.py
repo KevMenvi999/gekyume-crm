@@ -68,3 +68,18 @@ class OrderItem(db.Model):
     price = db.Column(db.Numeric(10, 2), nullable=False)
     # relationship to product model
     product = db.relationship('Product', backref='order_items')
+
+
+
+# Define Movement_stock model for the database
+class MovementStock(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    product_id = db.Column(db.Integer, db.ForeignKey('product.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    quantity = db.Column(db.Integer, nullable=False, default=1)
+    type = db.Column(db.String(50), nullable=False, default='restock')
+    note = db.Column(db.String(250), nullable=True)
+    created_at = db.Column(db.DateTime, default=db.func.now(), nullable=False)
+
+    product = db.relationship('Product', backref='stock_movements')
+    user = db.relationship('User', backref='created_movements')
