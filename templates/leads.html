@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<!-- create lead -->
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            
+            <div class="mb-4">
+                <h3 class="mb-1 fw-bold">Leads Management</h3>
+                <p class="text-muted small">Review and convert potential clients.</p>
+            </div>
+            
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4 py-3">Name</th>
+                                    <th class="py-3">Email</th>
+                                    <th class="py-3">Message</th>
+                                    <th class="py-3">Date</th>
+                                    <th class="pe-4 py-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for lead in leads %}
+                                <tr>
+                                    <td class="ps-4 fw-bold">{{ lead.name }}</td>
+                                    <td>{{ lead.email }}</td>
+                                    <td>
+                                        <span class="d-inline-block text-truncate text-muted" style="max-width: 250px;" title="{{ lead.message }}">
+                                            {{ lead.message }}
+                                        </span>
+                                    </td>
+                                    <td>{{ lead.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                    <td class="pe-4">
+                                        <!-- pending convert and dismiss actions -->
+                                        <button class="btn btn-sm btn-success fw-semibold me-1">Convert</button>
+                                        <button class="btn btn-sm btn-outline-danger">Dismiss</button>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-5 text-muted">No pending leads.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

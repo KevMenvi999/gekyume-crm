@@ -13,7 +13,7 @@
     <h1 class="display-3 fw-bold mb-3">Gekyume CRM</h1>
     <p class="lead text-muted mb-4">Enterprise management without friction.</p>
     <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
-      <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg px-4">Login</a>
+      <a href="#lead-form" class="btn btn-primary btn-lg px-4">Get Started</a>
       <a href="#features" class="btn btn-outline-secondary btn-lg px-4">Learn More</a>
     </div>
   </div>
@@ -58,13 +58,37 @@
   </div>
 </section>
 
-<!-- CTA Section -->
-<section class="py-5 my-5">
+<!-- Lead Capture Section -->
+<section id="lead-form" class="py-5 my-5">
   <div class="container">
-    <div class="p-5 text-center rounded-4 bg-primary bg-gradient text-white">
-      <h3 class="mb-3">Ready to get started?</h3>
-      <p class="mb-4 opacity-75">Get started with Gekyume CRM today.</p>
-      <a href="{{ url_for('login') }}" class="btn btn-light btn-lg px-5 fw-semibold">Get Started</a>
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm p-4 p-md-5">
+          <div class="text-center mb-4">
+            <h3 class="fw-bold">Ready to get started?</h3>
+            <p class="text-muted">Leave your details and our team will contact you to set up your enterprise account.</p>
+          </div>
+          
+          <form action="/submit_lead" method="POST">
+            <!-- CSRF token for security -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+              <label for="leadName" class="form-label text-muted small fw-bold">Full Name</label>
+              <input type="text" class="form-control" id="leadName" name="name" required>
+            </div>
+            <div class="mb-3">
+              <label for="leadEmail" class="form-label text-muted small fw-bold">Work Email</label>
+              <input type="email" class="form-control" id="leadEmail" name="email" placeholder="joe@company.com" required>
+            </div>
+            <div class="mb-4">
+              <label for="leadMessage" class="form-label text-muted small fw-bold">How can we help you?</label>
+              <textarea class="form-control" id="leadMessage" name="message" rows="3" placeholder="Tell us about your company needs..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Request Access</button>
+          </form>
+
+        </div>
+      </div>
     </div>
   </div>
 </section>

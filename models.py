@@ -83,3 +83,15 @@ class MovementStock(db.Model):
 
     product = db.relationship('Product', backref='stock_movements')
     user = db.relationship('User', backref='created_movements')
+    
+    
+    
+# Define Lead model for the database
+class Lead(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(150), nullable=False)
+    email = db.Column(db.String(150), nullable=False)
+    message = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=db.func.now(), nullable=False)
+    
+    

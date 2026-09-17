@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 import os
 # Import the database and login manager from extensions.py and the User model from models.py
 from extensions import db, login_manager, csrf
-from models import User, Client, Product, Order, OrderItem, MovementStock
+from models import User, Client, Product, Order, OrderItem, MovementStock, Lead
 # Import the wraps function from functools for creating decorators
 from functools import wraps
 # Import the datetime module for handling date and time
@@ -59,6 +59,49 @@ def create_app():
         if current_user.is_authenticated:
             return redirect(url_for('dashboard'))   
         return render_template("home.html", title="Home")
+    
+    
+    @app.route('/submit_lead', methods=['POST'])
+    def submit_lead():
+        # Capture the lead information from the form submission
+        name = request.form.get('name')
+        email = request.form.get('email')
+        message = request.form.get('message')
+
+        # Here you can implement logic to handle the lead submission,
+        if not name or not email:
+            flash('Please provide both name and email', 'danger')
+            return redirect(url_for('home'))
+        # such as saving it to a database or sending an email notification.
+        try: 
+            lead = Lead(name=name, email=email, message=message)
+            db.session.add(lead)
+            db.session.commit()
+            # For now, we'll just flash a success message and redirect to the home page.
+            flash('Thank you for your interest! We will get back to you soon.', 'success')
+            return redirect(url_for('home'))
+        except Exception as e:
+            db.session.rollback()
+            flash('An error occurred while submitting your lead. Please try again.', 'danger')
+            
+        return redirect(url_for('home'))
+
+
+    @app.route('/leads')
+    @login_required
+    @admin_required
+    def leads():
+        
+        try:
+            # Fetch all leads from the database, ordered by creation date (most recent first)
+            leads_list = Lead.query.order_by(Lead.created_at.desc()).all()
+        except Exception as e:
+            leads_list = []
+            app.logger.error(f'Error fetching leads: {e}')
+            flash('An error occurred while fetching the leads. Please try again.', 'danger')
+        
+        return render_template("leads.html", title="Leads", leads=leads_list)
+
 
     @app.route('/dashboard')
     @login_required
