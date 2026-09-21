@@ -131,7 +131,12 @@
                 </table>
             </div>
             {% else %}
-            <p class="text-muted fst-italic mb-0">No recent activity to display.</p>
+            <div class="card border-0 shadow-sm py-5 text-center">
+                <div class="card-body text-muted">
+                    <i class="bi bi-clock-history fs-1 opacity-25 mb-3 d-block"></i>
+                    <h5 class="fw-normal">There are no recent activities to display.</h5>
+                </div>
+            </div>
             {% endif %}
 
         </div>

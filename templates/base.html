@@ -41,8 +41,8 @@
         <ul class="nav nav-pills flex-column mb-auto px-2 gap-1">
             <!-- nav pills for sidebar -->
             {{ nav_pill('/dashboard', 'Dashboard', 'bi-speedometer', li_class="nav-item w-100") }}
-            {{ nav_pill('/products', 'Products', 'bi-cart', li_class="nav-item w-100") }}
             {{ nav_pill('/orders', 'Orders', 'bi-bag', li_class="nav-item w-100") }}
+            {{ nav_pill('/products', 'Products', 'bi-cart', li_class="nav-item w-100") }}
             {% if current_user.role == 'admin' %}
             {{ nav_pill('/movements', 'Movements', 'bi-arrow-left-right', li_class="nav-item w-100") }}
             {{ nav_pill('/clients', 'Clients', 'bi-people', li_class="nav-item w-100") }}
@@ -172,10 +172,10 @@
             <!-- nav pills -->
             {{ nav_pill('/dashboard', 'Dashboard', 'bi-speedometer', link_class="d-flex flex-column align-items-center
             text-center p-1") }}
-            {{ nav_pill('/products', 'Products', 'bi-cart', link_class="d-flex flex-column align-items-center
-            text-center p-1") }}
             {{ nav_pill('/orders', 'Orders', 'bi-bag', link_class="d-flex flex-column align-items-center text-center
             p-1") }}
+            {{ nav_pill('/products', 'Products', 'bi-cart', link_class="d-flex flex-column align-items-center
+            text-center p-1") }}
             {% if current_user.role == 'admin' %}
             {{ nav_pill('/movements', 'Movements', 'bi-arrow-left-right', link_class="d-flex flex-column
             align-items-center

@@ -1,7 +1,7 @@
 from flask import Flask, app, jsonify, request, render_template, flash, redirect, session, url_for
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 from dotenv import load_dotenv
-import os
+import os, string, random
 # Import the database and login manager from extensions.py and the User model from models.py
 from extensions import db, login_manager, csrf
 from models import User, Client, Product, Order, OrderItem, MovementStock, Lead
@@ -9,17 +9,9 @@ from models import User, Client, Product, Order, OrderItem, MovementStock, Lead
 from functools import wraps
 # Import the datetime module for handling date and time
 from datetime import datetime
+# import the helper functions from helpers.py
+from helpers import generate_password, admin_required
 
-# Decorator to check if the current user has the 'admin' role
-def admin_required(f):
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
-        # Check if the current user has the 'admin' role
-        if current_user.role != 'admin':
-            flash('You do not have permission to access this page', 'danger')
-            return redirect(url_for('home'))
-        return f(*args, **kwargs)
-    return decorated_function
 
 def create_app():
 
@@ -91,7 +83,7 @@ def create_app():
     @login_required
     @admin_required
     def leads():
-        
+
         try:
             # Fetch all leads from the database, ordered by creation date (most recent first)
             leads_list = Lead.query.order_by(Lead.created_at.desc()).all()
@@ -103,6 +95,83 @@ def create_app():
         return render_template("leads.html", title="Leads", leads=leads_list)
 
 
+    @app.route('/leads/<int:id>/add_client', methods=['POST'])
+    @login_required
+    @admin_required
+    def convert_lead(id):
+        
+        # find the lead by ID
+        lead = Lead.query.get_or_404(id)
+        # capture the company, phone, and address from the form submission
+        company = request.form.get('company', 'N/A')
+        phone = request.form.get('phone', 'N/A')
+        address = request.form.get('address', 'N/A')
+        
+        default_password = generate_password()  # Generate a random password for the new client
+        
+        # validate duplicate email before creating a new client
+        if User.query.filter_by(email=lead.email).first():
+            flash('A client with this email already exists', 'danger')
+            return redirect(url_for('leads'))
+        
+        # Create a new client from the lead
+        try:
+            # Create a new user for the client
+            new_user = User(
+                username=lead.name, 
+                email=lead.email, 
+                role='client')
+            # Set a default password for the new user
+            new_user.set_password(default_password)
+            
+            # Create a new client associated with the user
+            new_client = Client(
+                name=lead.name, 
+                company=company, 
+                phone=phone, 
+                address=address, 
+                user=new_user)
+            
+            # add client and user to the session
+            db.session.add_all([new_user, new_client])
+            # delete the lead after creating the client
+            db.session.delete(lead)
+            db.session.commit()
+            
+            # Store the new password and client name in the session
+            session['new_password'] = default_password
+            session['reset_client_name'] = new_client.name
+            session['modal_title'] = 'Lead Converted Successfully'
+            
+            flash('Client added successfully from lead', 'success')
+            return redirect(url_for('clients'))
+        except Exception as e:
+            db.session.rollback()
+            flash('An error occurred while adding the client from lead. Please try again.', 'danger')
+            app.logger.error(f'Error adding client from lead: {e}') 
+            return redirect(url_for('leads'))
+    
+    @app.route('/leads/<int:id>/delete', methods=['POST'])
+    @login_required
+    @admin_required
+    def delete_lead(id):
+        
+        # Find the lead by ID
+        lead = Lead.query.get_or_404(id)
+        
+        try:    
+            # Delete the lead from the database
+            db.session.delete(lead)
+            db.session.commit()
+            flash('Lead deleted successfully', 'success')
+        except Exception as e:
+            db.session.rollback()
+            flash('An error occurred while deleting the lead. Please try again.', 'danger')
+            app.logger.error(f'Error deleting lead: {e}')
+        return redirect(url_for('leads'))
+    
+    
+    
     @app.route('/dashboard')
     @login_required
     def dashboard():
@@ -196,7 +265,7 @@ def create_app():
                 # handle form submission for adding a new client
                 name = request.form.get('fullname')
                 email = request.form.get('email')
-                password = request.form.get('password')
+                password = generate_password()  # Generate a random password for the new client
                 company = request.form.get('company')
                 phone = request.form.get('phone')
                 address = request.form.get('address')
@@ -221,6 +290,11 @@ def create_app():
                 db.session.add_all([new_user, new_client])
                 db.session.commit()
 
+                # Store the new password and client name in the session
+                session['new_password'] = password
+                session['reset_client_name'] = new_client.name 
+                session['modal_title'] = 'Client Created Successfully' # variable to show the modal title
+                
                 #flash a success message and redirect to the clients page
                 flash('Client added successfully', 'success')
                 return redirect(url_for('clients'))
@@ -233,7 +307,7 @@ def create_app():
             
         # Render the clients page with the list of clients
         try:
-            clients = Client.query.all()
+            clients = Client.query.order_by(Client.created_at.desc()).all()
         except Exception as e:
             clients = []
             print(e)
@@ -288,6 +362,34 @@ def create_app():
             flash('An error occurred while updating the client. Please try again.', 'danger')
             print(e)
 
+        return redirect(url_for('clients'))
+
+
+    @app.route('/clients/<int:id>/reset_password', methods=['POST'])
+    @login_required
+    @admin_required
+    def reset_client_pass(id):
+         
+        # find the client by ID
+        client = Client.query.get_or_404(id)
+        
+        try:    
+            # generate a random password using string and random modules
+            new_password = generate_password()
+            # set the new password for the client user
+            client.user.set_password(new_password)
+            db.session.commit()
+            
+            # save into cookie session the new password to show it
+            session['new_password'] = new_password
+            session['reset_client_name'] = client.name
+            flash('Client password reset successfully', 'success')
+        except Exception as e:
+            # rollback the session in case of an error
+            db.session.rollback()
+            flash('An error occurred while resetting the client password. Please try again.', 'danger')
+            print(e)    
+            
         return redirect(url_for('clients'))
 
 
