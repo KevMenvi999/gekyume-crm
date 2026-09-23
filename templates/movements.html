@@ -48,8 +48,12 @@
                                 <td>
                                     {% if movement.type == 'initial' %}
                                     <span class="badge bg-primary">Initial</span>
-                                    {% else %}
+                                    {% endif %}
+                                    {% if movement.type == 'restock' %}
                                     <span class="badge bg-success">Restock</span>
+                                    {% endif %}
+                                    {% if movement.type == 'delete' %}
+                                    <span class="badge bg-danger">Delete</span>
                                     {% endif %}
                                 </td>
                                 <td>{{ movement.created_at.strftime('%Y-%m-%d') }}</td>

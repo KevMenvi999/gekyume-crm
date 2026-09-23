@@ -552,7 +552,7 @@ def create_app():
 
         # Render the products page with the list of products
         try:
-            products_list = Product.query.order_by(Product.created_at.desc()).all()
+            products_list = Product.query.filter_by(is_active=True).order_by(Product.created_at.desc()).all()
         except Exception as e:
             products_list = []
             print(e)
@@ -591,18 +591,34 @@ def create_app():
     @login_required
     @admin_required
     def delete_product(id):
+    
+        # Find the product by ID
+        product = Product.query.get_or_404(id)
+        note = request.form.get('delete_note')  
+        lost_stock = product.stock  # Capture the current stock before marking as inactive
         
         try:
-            # Find the product by ID
-            product = Product.query.get_or_404(id)
-            # Delete t@admin_requiredhe product from the database
-            db.session.delete(product)
+            # Mark the product as inactive instead of deleting it
+            product.is_active = False
+            product.stock = 0  # Set stock to 0 when marking as inactive
+            
+            #create a movement stock record for the deletion action
+            new_movement = MovementStock(
+                product_id=product.id,
+                user_id=current_user.id,
+                type='delete',
+                quantity=lost_stock,  # Record the stock that was lost due to deletion
+                note= note if note else 'Product marked as inactive'
+            )
+            
+            db.session.add(new_movement)
             db.session.commit()
             # flash a success message and redirect to the products page
             flash('Product deleted successfully', 'success')
         except Exception as e:
             # rollback the session in case of an error
             db.session.rollback()
+            app.logger.error(f'Error deleting product: {e}')
             flash('An error ocurred while deleting the product. Please try again.', 'danger')
 
         return redirect(url_for('products'))
