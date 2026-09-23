@@ -54,52 +54,17 @@
                                         </form>
                                     </td>
                                 </tr>
-                                <!-- convert modal -->
-                                <div class="modal fade" id="convertModal{{ lead.id }}" tabindex="-1" aria-hidden="true">
-                                    <div class="modal-dialog">
-                                        <div class="modal-content text-start">
-                                            <form action="{{ url_for('convert_lead', id=lead.id) }}" method="POST">
-                                                <!-- CSRF token for security -->
-                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                                <div class="modal-header border-0 pb-0">
-                                                    <h5 class="modal-title fw-bold">Convert {{ lead.name }}</h5>
-                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                                        aria-label="Close"></button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <div class="mb-3">
-                                                        <label class="form-label small fw-bold">Company</label>
-                                                        <input type="text" class="form-control" name="company">
-                                                    </div>
-                                                    <div class="mb-3">
-                                                        <label class="form-label small fw-bold">Phone</label>
-                                                        <input type="text" class="form-control" name="phone">
-                                                    </div>
-                                                    <div class="mb-4">
-                                                        <label class="form-label small fw-bold">Address</label>
-                                                        <input type="text" class="form-control" name="address">
-                                                    </div>
-                                                </div>
-                                                <div class="modal-footer border-0 pt-0">
-                                                    <button type="button" class="btn btn-light"
-                                                        data-bs-dismiss="modal">Cancel</button>
-                                                    <button type="submit" class="btn btn-success fw-semibold">Confirm
-                                                        Conversion</button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
                                 {% endfor %}
                                 {% else %}
                                 <tr>
                                     <div class="card border-0 shadow-sm py-3 text-center">
-                                    <div class="card-body text-muted">
-                                        <i class="bi bi-person-lines-fill fs-1 opacity-25 mb-3 d-block"></i>
-                                        <h5 class="fw-normal">No pending leads</h5>
-                                        <p class="small mb-0">Here you can see all the leads that are pending conversion.</p>
+                                        <div class="card-body text-muted">
+                                            <i class="bi bi-person-lines-fill fs-1 opacity-25 mb-3 d-block"></i>
+                                            <h5 class="fw-normal">No pending leads</h5>
+                                            <p class="small mb-0">Here you can see all the leads that are pending
+                                                conversion.</p>
+                                        </div>
                                     </div>
-                                </div>
                                 </tr>
                                 {% endif %}
                             </tbody>
@@ -111,4 +76,41 @@
         </div>
     </div>
 </div>
+
+{% for lead in leads %}
+<!-- convert modal -->
+<div class="modal fade" id="convertModal{{ lead.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content text-start">
+            <form action="{{ url_for('convert_lead', id=lead.id) }}" method="POST">
+                <!-- CSRF token for security -->
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Convert {{ lead.name }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Company</label>
+                        <input type="text" class="form-control" name="company">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Phone</label>
+                        <input type="text" class="form-control" name="phone">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold">Address</label>
+                        <input type="text" class="form-control" name="address">
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success fw-semibold">Confirm
+                        Conversion</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
 {% endblock %}

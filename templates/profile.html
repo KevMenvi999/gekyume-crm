@@ -11,7 +11,11 @@
             <div class="card-header text-center bg-transparent px-5 py-4">
                 {{ avatar_badge(current_user.username, current_user.id, size='80px', font_size='2.5rem') }}
                 <h4 class="mt-2 mb-0">{{ current_user.username }}</h4>
-                <span class="badge bg-secondary">{{ current_user.role|title }}</span>
+                <span class="badge rounded-pill text-uppercase mt-1 
+                    {% if current_user.role == 'admin' %} bg-warning text-dark 
+                    {% else %} bg-primary {% endif %}" style="font-size: 0.65rem; letter-spacing: 0.5px;">
+                    {{ current_user.role }}
+                </span>
             </div>
 
             <!-- body with user information -->
