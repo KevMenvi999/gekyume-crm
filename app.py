@@ -681,7 +681,7 @@ def create_app():
             )
             # add the order item to the session and commit the changes
             db.session.add(order_item)
-            # reduce the stock of the product by 1
+            # reduce the stock of the product by the purchased quantity
             product.stock -= quantity
             # commit the changes to the database
             db.session.commit()
@@ -794,6 +794,40 @@ def create_app():
 
         return redirect(url_for('orders'))
 
+    @app.route('/orders/<int:id>/cancel', methods=['POST'])
+    @login_required
+    def cancel_order(id):
+        # find the order by ID
+        order = Order.query.get_or_404(id)
+
+        # check if the current user is allowed to cancel this order
+        if current_user.role == 'client':
+            if not current_user.client or order.client_id != current_user.client.id:
+                flash('You do not have permission to cancel this order', 'danger')
+                return redirect(url_for('orders'))
+        
+        # check if the order is in pending status, otherwise it cant be cancelled
+        if order.status != 'Pending':
+            flash(f'Order #{order.id} cannot be cancelled as it is currently {order.status}', 'danger')
+            return redirect(url_for('orders'))
+
+        try:
+            # refill the stock for each item in the order
+            for item in order.order_items:
+                if item.product:
+                    item.product.stock += item.quantity
+
+            # update the order status to 'Cancelled'
+            order.status = 'Cancelled'
+            db.session.commit()
+            flash(f'Order #{order.id} has been cancelled successfully', 'success')
+        except Exception as e:
+            db.session.rollback()
+            app.logger.error(f'Error cancelling order: {e}')
+            flash('An error occurred while cancelling the order. Please try again.', 'danger')
+
+        return redirect(url_for('orders'))
+    
 
     @app.route('/orders/<int:id>/invoice')
     @login_required

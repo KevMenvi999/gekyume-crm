@@ -26,11 +26,11 @@
                     </p>
                 </div>
 
-                    <!-- compact search -->
+                <!-- compact search -->
                 <div class="input-group shadow-sm compact-search">
-                    <input type="search" id="searchInput" class="form-control" placeholder="Search by ID, client, status...">
-                    <a href="{{ url_for('orders') }}" 
-                       class="btn btn-outline-secondary">
+                    <input type="search" id="searchInput" class="form-control"
+                        placeholder="{%if current_user.role == 'admin'%}Search by ID, client, status...{% else %}Search by ID, date, status...{% endif %}">
+                    <a href="{{ url_for('orders') }}" class="btn btn-outline-secondary">
                         Clear
                     </a>
                 </div>
@@ -77,13 +77,17 @@
                                         <!-- desk view for status order -->
                                         <div class="d-none d-md-block">
                                             {% if order.status == 'Pending' %}
-                                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill status-badge">Pending</span>
+                                            <span
+                                                class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill status-badge">Pending</span>
                                             {% elif order.status == 'Processing' %}
-                                            <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill status-badge">Processing</span>
+                                            <span
+                                                class="badge bg-info-subtle text-info border border-info-subtle rounded-pill status-badge">Processing</span>
                                             {% elif order.status == 'Completed' %}
-                                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill status-badge">Completed</span>
+                                            <span
+                                                class="badge bg-success-subtle text-success border border-success-subtle rounded-pill status-badge">Completed</span>
                                             {% else %}
-                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill status-badge">Cancelled</span>
+                                            <span
+                                                class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill status-badge">Cancelled</span>
                                             {% endif %}
                                         </div>
 
@@ -229,8 +233,16 @@
                         </span>
                     </div>
                 </form>
+                {% else %}
+                <div class="d-flex align-items-center mb-3">
+                    <h6 class="fw-bold mb-0">Cancel Order</h6>
+                    <!-- tooltip icon -->
+                    <i class="bi bi-info-circle-fill text-warning fs-5 ms-2" data-bs-toggle="tooltip"
+                        title="You can only cancel an order if it is in the 'Pending' status."></i>
+                </div>
                 {% endif %}
             </div>
+
             <div class="modal-footer border-top-0 d-flex justify-content-between px-4 pb-4">
                 <!--invoice button is only available when an order is completed-->
                 <span
@@ -242,10 +254,28 @@
                         if order.status !='Completed' %} tabindex="-1" aria-disabled="true" {% endif %}>
                         <i class="bi bi-file-earmark-text me-2"></i> Invoice
                     </a>
-
                 </span>
-
-                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                <div class="d-flex align-items-center gap-2">
+                    <!-- button to cancel a order if it is pending -->
+                     {% if current_user.role != 'admin' %}
+                    <span
+                        title="{% if order.status != 'Pending' %}Only active when an order is pending{% else %}Cancel Order{% endif %}"
+                        class="d-inline-block">
+                        <form action="{{ url_for('cancel_order', id=order.id) }}" method="POST"
+                            onsubmit="return confirm('¿Are you sure you want to cancel this order? This action cannot be undone.');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit"
+                                class="btn btn-outline-danger {% if order.status != 'Pending' %} disabled {% endif %}"
+                                {% if order.status !='Pending' %} tabindex="-1" aria-disabled="true" {% endif %}>
+                                <i class="bi bi-x-circle me-2"></i> Cancel order
+                            </button>
+                        </form>
+                    </span>
+                    {% endif %}
+                    <span title="Close Modal" class="d-inline-block">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                    </span>
+                </div>
             </div>
 
 
