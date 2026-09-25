@@ -25,6 +25,15 @@
                         {% endif %}
                     </p>
                 </div>
+
+                    <!-- compact search -->
+                <div class="input-group shadow-sm compact-search">
+                    <input type="search" id="searchInput" class="form-control" placeholder="Search by ID, client, status...">
+                    <a href="{{ url_for('orders') }}" 
+                       class="btn btn-outline-secondary">
+                        Clear
+                    </a>
+                </div>
             </div>
 
             {% if orders %}
@@ -35,24 +44,26 @@
                         <table class="table align-middle table-hover">
                             <thead>
                                 <tr>
-                                    <th class="ps-2 ps-md-4"><span class="d-none d-md-inline">ORDER </span>ID</th>
+                                    <th class="ps-2 ps-md-4" style="width: 1%; white-space: nowrap;">
+                                        <span class="d-none d-md-inline">ORDER </span>ID
+                                    </th>
                                     <th>CLIENT</th>
                                     <th class="d-none d-md-table-cell">DATE</th>
-                                    <th class="text-center text-md-start">STATUS</th>
-                                    <th class="d-none d-md-table-cell">TOTAL</th>
+                                    <th class="text-center">STATUS</th>
+                                    <th class="d-none d-md-table-cell text-end pe-4">TOTAL</th>
                                     <th class="text-end pe-2 pe-md-4"><span class="d-none d-md-inline">ACTIONS</span>
                                     </th>
                                 </tr>
                             </thead>
 
-                            <tbody>
+                            <tbody id="tableBody">
                                 {% for order in orders %}
                                 <tr>
                                     <!-- order ID -->
                                     <td class="fw-bold ps-2 ps-md-4 text-secondary">#{{ order.id }}</td>
 
                                     <!-- Client Name -->
-                                    <td class="text-truncate text-nowrap" style="max-width: 90px;"
+                                    <td class="text-truncate text-nowrap" style="max-width: 250px;"
                                         title="{{ order.client.name }}">
                                         {{ order.client.name }}
                                     </td>
@@ -62,21 +73,17 @@
                                         order.date_created.strftime('%Y-%m-%d') }}</td>
 
                                     <!-- status with responsive design -->
-                                    <td class="text-center text-md-start">
+                                    <td class="text-center">
                                         <!-- desk view for status order -->
                                         <div class="d-none d-md-block">
                                             {% if order.status == 'Pending' %}
-                                            <span
-                                                class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-2">Pending</span>
+                                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill status-badge">Pending</span>
                                             {% elif order.status == 'Processing' %}
-                                            <span
-                                                class="badge bg-info-subtle text-info border border-info-subtle rounded-pill px-2">Processing</span>
+                                            <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill status-badge">Processing</span>
                                             {% elif order.status == 'Completed' %}
-                                            <span
-                                                class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2">Completed</span>
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill status-badge">Completed</span>
                                             {% else %}
-                                            <span
-                                                class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-2">Cancelled</span>
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill status-badge">Cancelled</span>
                                             {% endif %}
                                         </div>
 
@@ -95,7 +102,7 @@
                                     </td>
 
                                     <!-- total amount hidden on mobile -->
-                                    <td class="d-none d-md-table-cell fw-bold text-success">
+                                    <td class="d-none d-md-table-cell fw-bold text-success text-end pe-4">
                                         $ {{ "%.2f"|format(order.total_amount) }}
                                     </td>
 

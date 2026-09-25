@@ -98,3 +98,17 @@
     font-size: 0.75rem;
     letter-spacing: 0.5px;
 }
+
+/* custom size for status badges */
+.status-badge {
+    min-width: 95px;
+    text-align: center;
+}
+
+.movement-note {
+    max-width: 150px
+}
+
+.compact-search {
+    max-width: 400px;
+}
