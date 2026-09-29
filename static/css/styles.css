@@ -116,3 +116,7 @@
 .quantity-selector {
     width: 60px;
 }
+
+.search-input {
+    max-width: 500px;
+}

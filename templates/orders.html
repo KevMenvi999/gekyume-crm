@@ -8,7 +8,7 @@
         <div class="col-12 col-lg-10 col-xl-8">
 
             <!-- Header -->
-            <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
                 <div>
                     <h1 class="h3 mb-0">
                         {% if current_user.role == 'admin' %}
@@ -26,13 +26,15 @@
                     </p>
                 </div>
 
-                <!-- compact search -->
-                <div class="input-group shadow-sm compact-search">
-                    <input type="search" id="searchInput" class="form-control"
-                        placeholder="{%if current_user.role == 'admin'%}Search by ID, client, status...{% else %}Search by ID, date, status...{% endif %}">
-                    <a href="{{ url_for('orders') }}" class="btn btn-outline-secondary">
-                        Clear
-                    </a>
+                <!-- Order search input-->
+                <div class="d-flex w-100 justify-content-md-end" style="max-width: 500px;">
+                    <div class="input-group shadow-sm compact-search w-100">
+                        <input type="search" id="searchInput" class="form-control"
+                            placeholder="{% if current_user.role == 'admin' %}Search by ID, client, status...{% else %}Search by ID, date, status...{% endif %}">
+                        <a href="{{ url_for('orders') }}" class="btn btn-outline-secondary">
+                            Clear
+                        </a>
+                    </div>
                 </div>
             </div>
 
@@ -257,7 +259,7 @@
                 </span>
                 <div class="d-flex align-items-center gap-2">
                     <!-- button to cancel a order if it is pending -->
-                     {% if current_user.role != 'admin' %}
+                    {% if current_user.role != 'admin' %}
                     <span
                         title="{% if order.status != 'Pending' %}Only active when an order is pending{% else %}Cancel Order{% endif %}"
                         class="d-inline-block">

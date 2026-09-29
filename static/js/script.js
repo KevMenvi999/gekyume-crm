@@ -30,25 +30,35 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     
-    // 2. TABLE SEARCH FILTER 
+    // 2. TABLE AND CARDS SEARCH FUNCTIONALITY
     
-    const searchInput = document.getElementById('searchInput');
-    const rows = document.querySelectorAll('#tableBody tr'); 
+    function filterData(inputId, itemsSelector) {
+        const searchInput = document.getElementById(inputId);
+        const items = document.querySelectorAll(itemsSelector);
 
-    if (searchInput) {
-        searchInput.addEventListener('input', () => {
-            const filterText = searchInput.value.toLowerCase();
+        if (searchInput) {
+            searchInput.addEventListener('input', () => {
+                const filterText = searchInput.value.toLowerCase().trim();
 
-            rows.forEach(row => {
-                const rowText = row.textContent.toLowerCase();
-                if (rowText.includes(filterText)) {
-                    row.style.display = ''; 
-                } else {
-                    row.style.display = 'none'; 
-                }
+                items.forEach(item => {
+                    const itemText = item.textContent.toLowerCase();
+                    if (itemText.includes(filterText)) {
+                        item.style.display = ''; 
+                    } else {
+                        item.style.display = 'none'; 
+                    }
+                });
             });
-        });
+        }
     }
+
+    // call the function for orders and movements
+    filterData('searchInput', '#tableBody tr');
+    // Call the function for clients
+    filterData('clientSearch', '.client-item');
+    // Call the function for products
+    filterData('productSearch', '.product-item');
+
 
     
     // 3. COPY CREDENTIALS TO CLIPBOARD (MODALS)

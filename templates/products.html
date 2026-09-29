@@ -7,7 +7,9 @@
     <div class="row justify-content-center">
         <div class="col-12 col-lg-10 col-xl-8">
             <!-- Header -->
-            <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+
+                <!-- title and description -->
                 <div>
                     <h1 class="h3 mb-0">Products Catalog</h1>
                     <p class="text-muted small mb-0">
@@ -18,11 +20,26 @@
                         {% endif %}
                     </p>
                 </div>
-                {% if current_user.role == 'admin' %}
-                <button type="button" class="btn btn-primary px-2 py-1 fs-6 px-md-3 py-md-2 fs-5" data-bs-toggle="modal"
-                    data-bs-target="#addProductModal">
-                    <i class="bi bi-plus-circle"></i> Add Product
-                </button>
+
+                <div class="d-flex flex-column flex-sm-row gap-2 w-100 justify-content-md-end"
+                    style="max-width: 500px;">
+                    <!-- Search Input (visible for everyone) -->
+                    <div class="input-group shadow-sm compact-search">
+                        <span class="input-group-text bg-transparent border-secondary text-secondary">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="search" id="productSearch"
+                            class="form-contrtype="search"ol border-secondary bg-transparent text-light"
+                            placeholder="Search products...">
+                    </div>
+
+                    <!-- Controls (Visible only for admin) -->
+                    {% if current_user.role == 'admin' %}
+                    <button type="button" class="btn btn-primary text-nowrap px-3 py-2" data-bs-toggle="modal"
+                        data-bs-target="#addProductModal">
+                        <i class="bi bi-plus-circle"></i> Add Product
+                    </button>
+                </div>
                 {% endif %}
             </div>
 
@@ -31,7 +48,7 @@
             <!-- CLIENT VIEW: Product Cards Grid -->
             <div class="row row-cols-1 row-cols-md-2 g-4">
                 {% for product in products %}
-                <div class="col">
+                <div class="col product-item">
                     <div class="card h-100 shadow-sm border-0">
                         <div class="card-body d-flex flex-column">
                             <div class="d-flex justify-content-between align-items-start mb-2">
@@ -74,7 +91,7 @@
                                 <!-- form for purchasing the product -->
                                 {% if product.stock > 0 %}
                                 <form action="{{ url_for('buy_product', id=product.id) }}" method="POST" class="m-0"
-                                onsubmit="return confirm('Are you sure you want to purchase this product?, once confirmed, the purchase cannot be undone.');">
+                                    onsubmit="return confirm('Are you sure you want to purchase this product?, once confirmed, the purchase cannot be undone.');">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <div class="d-flex gap-2">
                                         <!-- quantity selector -->
@@ -84,7 +101,8 @@
                                                 style="height: 100%;">
                                         </div>
                                         <!-- purchase button -->
-                                        <button type="submit" class="btn btn-primary flex-grow-1 d-flex justify-content-center align-items-center gap-2 shadow-sm">
+                                        <button type="submit"
+                                            class="btn btn-primary flex-grow-1 d-flex justify-content-center align-items-center gap-2 shadow-sm">
                                             <i class="bi bi-cart-plus"></i> Buy
                                         </button>
                                     </div>
@@ -102,11 +120,12 @@
             <div class="row row-cols-1 row-cols-md-2 g-4">
                 {% for product in products %}
 
-                <div class="col">
+                <div class="col product-item">
                     <div class="card h-100 shadow-sm border-0">
 
                         <!-- Header card -->
-                        <div class="card-header bg-transparent d-flex justify-content-between align-items-start border-bottom-0 pt-3 pb-0">
+                        <div
+                            class="card-header bg-transparent d-flex justify-content-between align-items-start border-bottom-0 pt-3 pb-0">
                             <div>
                                 <h5 class="mb-2 fw-bold">{{ product.name }}</h5>
                                 <span class="text-success fw-bold fs-5">$ {{ product.price }}</span>
@@ -156,27 +175,27 @@
                                 {{ product.description }}
                             </p>
                             <div class="d-flex align-items-center">
-                                    {% if product.stock == 0 %}
-                                    <span
-                                        class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">
-                                        <i class="bi bi-x-circle-fill me-1"></i>Out of stock
+                                {% if product.stock == 0 %}
+                                <span
+                                    class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">
+                                    <i class="bi bi-x-circle-fill me-1"></i>Out of stock
+                                </span>
+                                {% elif product.stock <= 3 %} <span
+                                    class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>Only {{ product.stock }}
+                                    left!
                                     </span>
-                                    {% elif product.stock <= 3 %} <span
-                                        class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">
-                                        <i class="bi bi-exclamation-triangle-fill me-1"></i>Only {{ product.stock }}
-                                        left!
+                                    {% elif product.stock <= 6 %} <span
+                                        class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill">
+                                        <i class="bi bi-exclamation-circle-fill me-1"></i>{{ product.stock }} in
+                                        stock
                                         </span>
-                                        {% elif product.stock <= 6 %} <span
-                                            class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill">
-                                            <i class="bi bi-exclamation-circle-fill me-1"></i>{{ product.stock }} in
-                                            stock
-                                            </span>
-                                            {% else %}
-                                            <span
-                                                class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">
-                                                <i class="bi bi-check-circle-fill me-1"></i>{{ product.stock }} in stock
-                                            </span>
-                                            {% endif %}
+                                        {% else %}
+                                        <span
+                                            class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">
+                                            <i class="bi bi-check-circle-fill me-1"></i>{{ product.stock }} in stock
+                                        </span>
+                                        {% endif %}
                             </div>
                         </div>
                     </div>
