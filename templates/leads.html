@@ -14,8 +14,7 @@
                     <p class="text-muted small mb-0">Review and convert potential clients.</p>
                 </div>
 
-                <div class="d-flex flex-column flex-sm-row gap-2 w-100 justify-content-md-end"
-                    style="max-width: 500px;">
+                <div class="d-flex flex-column flex-sm-row gap-2 w-100 justify-content-md-end sales-controls">
                     <!-- Product search input -->
                     <div class="input-group shadow-sm compact-search">
                         <span class="input-group-text bg-transparent border-secondary text-secondary">
@@ -46,13 +45,13 @@
 
                             <!-- Header of the Card: Identity and Main Badge -->
                             <div class="d-flex flex-column flex-md-row justify-content-between align-items-start mb-3">
-                                
+
                                 <div class="d-flex align-items-center gap-3 mb-2 mb-md-0">
                                     <!-- User icon -->
-                                    <i class="bi bi-person-circle text-secondary" style="font-size: 2.5rem;"></i>
+                                    <i class="bi bi-person-circle text-secondary user-icon"></i>
 
                                     <div class="lh-sm">
-                                        <h5 class="card-title fw-bold mb-1 text-truncate" style="max-width: 150px;">
+                                        <h5 class="card-title fw-bold mb-1 text-truncate lead-name">
                                             {{ lead.name }}
                                         </h5>
                                         <a href="mailto:{{ lead.email }}"
@@ -64,12 +63,10 @@
                                 </div>
 
                                 <!-- status and metadata -->
-                                <div class="d-flex flex-column align-items-start align-items-md-end w-100 w-md-auto">
-
-                                    <!-- Status badges and activity indicators -->
-                                    <div class="d-flex gap-2 mb-1">
-
-                                        <!-- status badge -->
+                                <div class="d-flex flex-column align-items-start align-items-md-end w-100 w-md-auto"
+                                    style="min-width: 0;">
+                                    <!-- status badges -->
+                                    <div class="d-flex flex-wrap gap-2 mb-1 justify-content-start justify-content-md-end">
                                         {% if lead.status == 'New' %}
                                         <span
                                             class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill">
@@ -92,38 +89,39 @@
                                         </span>
                                         {% endif %}
 
-                                        <!-- inactivity badge -->
+                                        <!-- inactivity badges -->
                                         {% if lead.days_inactive >= 2 %}
                                         <span
-                                            class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">
-                                            <i class="bi bi-exclamation-triangle-fill me-1"></i>Stale ({{
-                                            lead.days_inactive }}d)
+                                            class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill" 
+                                            data-bs-toggle="tooltip" title="Lead Status">
+                                            <i class="bi bi-exclamation-triangle-fill me-1"></i>Stale
                                         </span>
                                         {% elif lead.days_inactive >= 1 %}
                                         <span
-                                            class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill">
-                                            <i class="bi bi-clock-history me-1"></i>Aging ({{ lead.days_inactive }}d)
+                                            class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill"
+                                            data-bs-toggle="tooltip" title="Lead Status">
+                                            <i class="bi bi-clock-history me-1"></i>Aging
                                         </span>
                                         {% else %}
                                         <span
-                                            class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">
+                                            class="badge bg-success-subtle text-success border border-success-subtle rounded-pill" 
+                                            data-bs-toggle="tooltip" title="Lead Status">
                                             <i class="bi bi-activity me-1"></i>Fresh
                                         </span>
                                         {% endif %}
-
                                     </div>
 
                                     <!-- relative time -->
-                                    <div class="text-muted text-nowrap mt-1 small">
+                                    <div class="text-muted mt-1 small text-truncate w-100 text-start text-md-end">
                                         <i class="bi bi-clock me-1"></i>{{ lead.updated_at | timeago }}
                                     </div>
                                 </div>
 
                             </div>
+
                             <!-- lead message -->
                             <div class="bg-body-tertiary rounded-3 p-3 mb-3 flex-grow-1 border">
-                                <h6 class="text-uppercase text-muted fw-bold mb-2"
-                                    style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                                <h6 class="text-uppercase text-muted fw-bold mb-2 lead-message-label">
                                     <i class="bi bi-chat-left-text me-1"></i> Message
                                 </h6>
                                 <p class="card-text small text-body-secondary fst-italic mb-0 mt-2"
@@ -139,7 +137,7 @@
 
                                 <!-- dropdown to change status -->
                                 <form action="{{ url_for('update_lead_status', id=lead.id) }}" method="POST"
-                                    class="m-0 flex-grow-1" style="max-width: 140px;">
+                                    class="m-0 flex-grow-1 dropdown-status">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <div class="input-group input-group-sm" data-bs-toggle="tooltip"
                                         title="Change lead status">
@@ -238,10 +236,9 @@
 
                 <div class="modal-body px-4 py-3">
                     <!-- context banner -->
-                    <div class="d-flex align-items-center p-3 mb-4 rounded border"
-                        style="background-color: rgba(13, 110, 253, 0.05); border-color: rgba(13, 110, 253, 0.15) !important;">
-                        <div class="bg-primary text-white rounded d-flex justify-content-center align-items-center me-3 shadow-sm"
-                            style="width: 42px; height: 42px;">
+                    <div class="d-flex align-items-center p-3 mb-4 rounded border context-banner">
+                        <div
+                            class="bg-primary text-white rounded d-flex justify-content-center align-items-center me-3 shadow-sm person-icon">
                             <i class="bi bi-person-check fs-5"></i>
                         </div>
                         <div>
