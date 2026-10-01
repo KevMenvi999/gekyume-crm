@@ -66,7 +66,8 @@
                                 <div class="d-flex flex-column align-items-start align-items-md-end w-100 w-md-auto"
                                     style="min-width: 0;">
                                     <!-- status badges -->
-                                    <div class="d-flex flex-wrap gap-2 mb-1 justify-content-start justify-content-md-end">
+                                    <div
+                                        class="d-flex flex-wrap gap-2 mb-1 justify-content-start justify-content-md-end">
                                         {% if lead.status == 'New' %}
                                         <span
                                             class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill">
@@ -92,7 +93,7 @@
                                         <!-- inactivity badges -->
                                         {% if lead.days_inactive >= 2 %}
                                         <span
-                                            class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill" 
+                                            class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill"
                                             data-bs-toggle="tooltip" title="Lead Status">
                                             <i class="bi bi-exclamation-triangle-fill me-1"></i>Stale
                                         </span>
@@ -104,7 +105,7 @@
                                         </span>
                                         {% else %}
                                         <span
-                                            class="badge bg-success-subtle text-success border border-success-subtle rounded-pill" 
+                                            class="badge bg-success-subtle text-success border border-success-subtle rounded-pill"
                                             data-bs-toggle="tooltip" title="Lead Status">
                                             <i class="bi bi-activity me-1"></i>Fresh
                                         </span>
@@ -235,6 +236,18 @@
                 </div>
 
                 <div class="modal-body px-4 py-3">
+
+                    <!-- visual identity (Read-only) -->
+                    <div class="d-flex align-items-center mb-4 pb-3 border-bottom border-secondary-subtle">
+                        <span class="avatar-lg">
+                            {{ avatar_badge(lead.name, lead.id, size="50px", font_size="1.2rem") }}
+                        </span>
+                        <div class="ms-3">
+                            <h6 class="mb-0 fw-bold">{{ lead.name }}</h6>
+                            <small class="text-muted">{{ lead.email }}</small>
+                        </div>
+                    </div>
+
                     <!-- context banner -->
                     <div class="d-flex align-items-center p-3 mb-4 rounded border context-banner">
                         <div
