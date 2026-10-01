@@ -120,3 +120,38 @@
 .search-input {
     max-width: 500px;
 }
+
+.lead-mail {
+    max-width: 150px;
+}
+
+.sales-controls {
+    max-width: 500px;
+}
+
+.user-icon {
+    font-size: 2.5rem;
+}
+
+.lead-name {
+    max-width: 150px;
+}
+
+.lead-message-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+}
+
+.dropdown-status {
+    max-width: 140px;
+}
+
+.context-banner {
+    background-color: rgba(13, 110, 253, 0.05);
+    border-color: rgba(13, 110, 253, 0.15) !important;
+}
+
+.person-icon {
+    width: 42px;
+    height: 42px;
+}

@@ -8,9 +8,9 @@ from models import User, Client, Product, Order, OrderItem, MovementStock, Lead
 # Import the wraps function from functools for creating decorators
 from functools import wraps
 # Import the datetime module for handling date and time
-from datetime import datetime
+from datetime import datetime, timezone
 # import the helper functions from helpers.py
-from helpers import generate_password, admin_required
+from helpers import generate_password, admin_required, timeago_filter
 
 
 def create_app():
@@ -26,6 +26,9 @@ def create_app():
     # Configure the database URI and disable track modifications
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///gekyume.db'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    
+    # give to jinja the timeago_filter to use it in the templates
+    app.jinja_env.filters['timeago'] = timeago_filter    
     
     # Initialize the database with the Flask application
     db.init_app(app)
@@ -60,7 +63,7 @@ def create_app():
         email = request.form.get('email')
         message = request.form.get('message')
 
-        # Here you can implement logic to handle the lead submission,
+        # Validate that both name and email are provided, if not, flash an error message and redirect to the home page
         if not name or not email:
             flash('Please provide both name and email', 'danger')
             return redirect(url_for('home'))
@@ -70,8 +73,12 @@ def create_app():
             db.session.add(lead)
             db.session.commit()
             # For now, we'll just flash a success message and redirect to the home page.
-            flash('Thank you for your interest! We will get back to you soon.', 'success')
-            return redirect(url_for('home'))
+            if current_user.is_authenticated and current_user.role == 'admin':
+                flash('Lead submitted successfully.', 'success')
+                return redirect(url_for('leads'))
+            else:
+                flash('Thank you for your interest! We will get back to you soon.', 'success')
+                return redirect(url_for('home'))
         except Exception as e:
             db.session.rollback()
             flash('An error occurred while submitting your lead. Please try again.', 'danger')
@@ -86,12 +93,13 @@ def create_app():
 
         try:
             # Fetch all leads from the database, ordered by creation date (most recent first)
-            leads_list = Lead.query.order_by(Lead.created_at.desc()).all()
+            leads_list = Lead.query.filter(db.func.lower(Lead.status) != 'converted').order_by(Lead.created_at.desc()).all()
         except Exception as e:
             leads_list = []
             app.logger.error(f'Error fetching leads: {e}')
             flash('An error occurred while fetching the leads. Please try again.', 'danger')
         
+        # send the current time zone excluding the timezone info to the template to compare with the lead creation date
         return render_template("leads.html", title="Leads", leads=leads_list)
 
 
@@ -134,8 +142,10 @@ def create_app():
             
             # add client and user to the session
             db.session.add_all([new_user, new_client])
-            # delete the lead after creating the client
-            db.session.delete(lead)
+            # update status of the lead to 'converted'
+            lead.status = 'Converted'
+            
+            # commit the changes to the database
             db.session.commit()
             
             # Store the new password and client name in the session
@@ -151,6 +161,42 @@ def create_app():
             app.logger.error(f'Error adding client from lead: {e}') 
             return redirect(url_for('leads'))
     
+    
+    
+    # route to update the status of a lead to 'contacted' or 'not_interested'
+    @app.route('/leads/<int:id>/update_status', methods=['POST'])
+    @login_required
+    @admin_required
+    def update_lead_status(id):
+        
+        # find the lead by ID
+        lead = Lead.query.get_or_404(id)
+        
+        # capture the new status from the form submission
+        new_status = request.form.get('status')
+        
+        # use a list of valid statuses to validate the new status
+        valid_statuses = ['New', 'Contacted', 'Dismissed']
+        
+        try:
+            # validate the new status before updating the lead
+            if new_status not in valid_statuses:
+                flash('Invalid status value', 'danger')
+                return redirect(url_for('leads'))
+            else:
+                # update the lead status and commit the changes to the database
+                lead.status = new_status
+                db.session.commit()
+                flash(f'Lead status updated to {new_status}', 'success')
+        except Exception as e:
+            db.session.rollback()
+            flash('An error occurred while updating the lead status. Please try again.', 'danger')
+            app.logger.error(f'Error updating lead status: {e}')
+        
+        return redirect(url_for('leads'))
+            
+        
+        
     @app.route('/leads/<int:id>/delete', methods=['POST'])
     @login_required
     @admin_required
@@ -623,6 +669,8 @@ def create_app():
 
         return redirect(url_for('products'))
         
+        
+        
     @app.route('/products/<int:id>/buy', methods=['POST'])
     @login_required
     def buy_product(id):
@@ -694,6 +742,7 @@ def create_app():
             flash('An error occurred while processing the purchase. Please try again.', 'danger')
             print(e)
             return redirect(url_for('products'))
+
 
 
     @app.route('/products/<int:id>/restock', methods=['POST'])
@@ -794,6 +843,8 @@ def create_app():
 
         return redirect(url_for('orders'))
 
+
+
     @app.route('/orders/<int:id>/cancel', methods=['POST'])
     @login_required
     def cancel_order(id):
@@ -852,6 +903,8 @@ def create_app():
             app.logger.error(f'Error viewing invoice: {e}')
             flash('An error occurred while viewing the invoice. Please try again.', 'danger')
             return redirect(url_for('orders'))
+
+
 
     @app.route('/movements')
     @login_required

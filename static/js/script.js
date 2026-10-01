@@ -58,6 +58,8 @@ document.addEventListener('DOMContentLoaded', function () {
     filterData('clientSearch', '.client-item');
     // Call the function for products
     filterData('productSearch', '.product-item');
+    // Call the function for leads
+    filterData('leadSearch', '.lead-item');
 
 
     

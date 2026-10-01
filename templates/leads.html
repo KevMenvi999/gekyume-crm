@@ -3,114 +3,338 @@
 {% block title %}{{ title }}{% endblock %}
 
 {% block content %}
-<!-- create lead -->
-<div class="container mt-5">
+<div class="container py-4">
     <div class="row justify-content-center">
-        <div class="col-lg-10">
+        <div class="col-12 col-lg-10 col-xl-8">
 
-            <div class="mb-4">
-                <h3 class="mb-1 fw-bold">Leads Management</h3>
-                <p class="text-muted small">Review and convert potential clients.</p>
+            <!-- Header  -->
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+                <div>
+                    <h3 class="mb-1 fw-bold">Leads Management</h3>
+                    <p class="text-muted small mb-0">Review and convert potential clients.</p>
+                </div>
+
+                <div class="d-flex flex-column flex-sm-row gap-2 w-100 justify-content-md-end"
+                    style="max-width: 500px;">
+                    <!-- Product search input -->
+                    <div class="input-group shadow-sm compact-search">
+                        <span class="input-group-text bg-transparent border-secondary text-secondary">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="search" id="leadSearch" class="form-control border-secondary bg-transparent"
+                            placeholder="Search leads...">
+                    </div>
+
+                    <!-- Controls to add new leads -->
+                    <button type="button" class="btn btn-primary text-nowrap px-3 py-2" data-bs-toggle="modal"
+                        data-bs-target="#addLeadModal">
+                        <i class="bi bi-plus-circle"></i> Add Lead
+                    </button>
+                </div>
             </div>
 
-            <div class="card border-0 shadow-sm">
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            {% if leads %}
-                            <thead>
-                                <tr>
-                                    <th class="ps-4 py-3">Name</th>
-                                    <th class="py-3">Email</th>
-                                    <th class="py-3">Message</th>
-                                    <th class="py-3">Date</th>
-                                    <th class="pe-4 py-3">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for lead in leads %}
-                                <tr>
-                                    <td class="ps-4 fw-bold">{{ lead.name }}</td>
-                                    <td>{{ lead.email }}</td>
-                                    <td>
-                                        <span class="d-inline-block text-truncate text-muted" style="max-width: 250px;"
-                                            title="{{ lead.message }}">
-                                            {{ lead.message }}
-                                        </span>
-                                    </td>
-                                    <td>{{ lead.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
-                                    <td class="pe-4">
-                                        <!-- pending convert and dismiss actions -->
-                                        <!-- convert action with a modal to confirm conversion -->
-                                        <button class="btn btn-sm btn-success fw-semibold me-1" data-bs-toggle="modal"
-                                            data-bs-target="#convertModal{{ lead.id }}">Convert</button>
+            <!-- Data Container -->
+            <div class="row" id="dataContainer">
+                {% if leads %}
+                {% for lead in leads %}
 
-                                        <form action="{{ url_for('delete_lead', id=lead.id) }}" method="POST"
-                                            class="d-inline">
-                                            <!-- CSRF token for security -->
-                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger"
-                                                onclick="return confirm('Are you sure you want to dismiss this lead?')">Dismiss</button>
-                                        </form>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                                {% else %}
-                                <tr>
-                                    <div class="card border-0 shadow-sm py-3 text-center">
-                                        <div class="card-body text-muted">
-                                            <i class="bi bi-person-lines-fill fs-1 opacity-25 mb-3 d-block"></i>
-                                            <h5 class="fw-normal">No pending leads</h5>
-                                            <p class="small mb-0">Here you can see all the leads that are pending
-                                                conversion.</p>
+                <!-- card item for each lead -->
+                <div class="col-md-6 mb-4 lead-item">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body d-flex flex-column">
+
+
+                            <!-- Header of the Card: Identity and Main Badge -->
+                            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start mb-3">
+                                
+                                <div class="d-flex align-items-center gap-3 mb-2 mb-md-0">
+                                    <!-- User icon -->
+                                    <i class="bi bi-person-circle text-secondary" style="font-size: 2.5rem;"></i>
+
+                                    <div class="lh-sm">
+                                        <h5 class="card-title fw-bold mb-1 text-truncate" style="max-width: 150px;">
+                                            {{ lead.name }}
+                                        </h5>
+                                        <a href="mailto:{{ lead.email }}"
+                                            class="text-muted small text-truncate d-inline-block lead-mail"
+                                            title="{{ lead.email }}">
+                                            <i class="bi bi-envelope me-1"></i>{{ lead.email }}
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <!-- status and metadata -->
+                                <div class="d-flex flex-column align-items-start align-items-md-end w-100 w-md-auto">
+
+                                    <!-- Status badges and activity indicators -->
+                                    <div class="d-flex gap-2 mb-1">
+
+                                        <!-- status badge -->
+                                        {% if lead.status == 'New' %}
+                                        <span
+                                            class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill">
+                                            <i class="bi bi-star-fill me-1"></i>New
+                                        </span>
+                                        {% elif lead.status == 'Contacted' %}
+                                        <span
+                                            class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill">
+                                            <i class="bi bi-clock-fill me-1"></i>Contacted
+                                        </span>
+                                        {% elif lead.status == 'Dismissed' %}
+                                        <span
+                                            class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill">
+                                            <i class="bi bi-slash-circle-fill me-1"></i>Dismissed
+                                        </span>
+                                        {% else %}
+                                        <span
+                                            class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">
+                                            <i class="bi bi-check-circle-fill me-1"></i>Converted
+                                        </span>
+                                        {% endif %}
+
+                                        <!-- inactivity badge -->
+                                        {% if lead.days_inactive >= 2 %}
+                                        <span
+                                            class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill">
+                                            <i class="bi bi-exclamation-triangle-fill me-1"></i>Stale ({{
+                                            lead.days_inactive }}d)
+                                        </span>
+                                        {% elif lead.days_inactive >= 1 %}
+                                        <span
+                                            class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill">
+                                            <i class="bi bi-clock-history me-1"></i>Aging ({{ lead.days_inactive }}d)
+                                        </span>
+                                        {% else %}
+                                        <span
+                                            class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">
+                                            <i class="bi bi-activity me-1"></i>Fresh
+                                        </span>
+                                        {% endif %}
+
+                                    </div>
+
+                                    <!-- relative time -->
+                                    <div class="text-muted text-nowrap mt-1 small">
+                                        <i class="bi bi-clock me-1"></i>{{ lead.updated_at | timeago }}
+                                    </div>
+                                </div>
+
+                            </div>
+                            <!-- lead message -->
+                            <div class="bg-body-tertiary rounded-3 p-3 mb-3 flex-grow-1 border">
+                                <h6 class="text-uppercase text-muted fw-bold mb-2"
+                                    style="font-size: 0.75rem; letter-spacing: 0.5px;">
+                                    <i class="bi bi-chat-left-text me-1"></i> Message
+                                </h6>
+                                <p class="card-text small text-body-secondary fst-italic mb-0 mt-2"
+                                    title="{{ lead.message }}">
+                                    "{{ lead.message }}"
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- card controls into the footer -->
+                        <div class="card-footer bg-transparent border-top-0 pt-0 pb-3">
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+
+                                <!-- dropdown to change status -->
+                                <form action="{{ url_for('update_lead_status', id=lead.id) }}" method="POST"
+                                    class="m-0 flex-grow-1" style="max-width: 140px;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <div class="input-group input-group-sm" data-bs-toggle="tooltip"
+                                        title="Change lead status">
+                                        <div class="dropdown">
+                                            <button
+                                                class="btn btn-sm btn-outline-secondary dropdown-toggle border-secondary-subtle shadow-sm"
+                                                type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                                <i class="bi bi-tag me-1"></i>{{ lead.status }}
+                                            </button>
+
+                                            <ul class="dropdown-menu shadow-sm">
+                                                {% for st in ['New', 'Contacted', 'Dismissed'] %}
+                                                <li>
+                                                    <form action="{{ url_for('update_lead_status', id=lead.id) }}"
+                                                        method="POST" class="m-0">
+                                                        <input type="hidden" name="csrf_token"
+                                                            value="{{ csrf_token() }}">
+                                                        <input type="hidden" name="status" value="{{ st }}">
+                                                        <button type="submit"
+                                                            class="dropdown-item small d-flex align-items-center justify-content-between {% if lead.status == st %}active{% endif %}">
+                                                            {{ st }}
+                                                            {% if lead.status == st %}
+                                                            <i class="bi bi-check2 ms-2"></i>
+                                                            {% endif %}
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                                {% endfor %}
+                                            </ul>
                                         </div>
                                     </div>
-                                </tr>
-                                {% endif %}
-                            </tbody>
-                        </table>
+                                </form>
+
+                                <!-- action buttons -->
+                                <div class="d-flex gap-2">
+                                    <!-- convert lead button -->
+                                    <span
+                                        title="{% if lead.status == 'Dismissed' %}Cannot convert a dismissed lead{% else %}Convert to Client{% endif %}"
+                                        class="d-inline-block">
+                                        <button
+                                            class="btn btn-sm btn-primary fw-semibold shadow-sm {% if lead.status == 'Dismissed' %}disabled opacity-50{% endif %}"
+                                            {% if lead.status !='Dismissed' %} data-bs-toggle="modal"
+                                            data-bs-target="#convertModal{{ lead.id }}" {% else %} tabindex="-1"
+                                            aria-disabled="true" {% endif %}>
+                                            Convert
+                                        </button>
+                                    </span>
+
+                                    <!-- delete lead button -->
+                                    <form action="{{ url_for('delete_lead', id=lead.id) }}" method="POST"
+                                        class="m-0 d-inline">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger shadow-sm"
+                                            onclick="return confirm('Permanently delete this lead?')">
+                                            <i class="bi bi-trash3"></i>
+                                        </button>
+                                    </form>
+                                </div>
+
+                            </div>
+                        </div>
                     </div>
                 </div>
+                {% endfor %}
+                {% else %}
+                <!-- empty state -->
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm py-5 text-center">
+                        <div class="card-body text-muted">
+                            <i class="bi bi-person-lines-fill fs-1 opacity-25 mb-3 d-block"></i>
+                            <h5 class="fw-normal">No pending leads</h5>
+                            <p class="small mb-0">Here you can see all the leads that are pending conversion.</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
             </div>
 
         </div>
     </div>
 </div>
 
+
 {% for lead in leads %}
-<!-- convert modal -->
+<!-- convert lead modal -->
 <div class="modal fade" id="convertModal{{ lead.id }}" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content text-start">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
             <form action="{{ url_for('convert_lead', id=lead.id) }}" method="POST">
-                <!-- CSRF token for security -->
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <div class="modal-header border-0 pb-0">
+
+                <div class="modal-header border-bottom-0 pt-4 px-4 pb-2">
                     <h5 class="modal-title fw-bold">Convert {{ lead.name }}</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label small fw-bold">Company</label>
-                        <input type="text" class="form-control" name="company">
+
+                <div class="modal-body px-4 py-3">
+                    <!-- context banner -->
+                    <div class="d-flex align-items-center p-3 mb-4 rounded border"
+                        style="background-color: rgba(13, 110, 253, 0.05); border-color: rgba(13, 110, 253, 0.15) !important;">
+                        <div class="bg-primary text-white rounded d-flex justify-content-center align-items-center me-3 shadow-sm"
+                            style="width: 42px; height: 42px;">
+                            <i class="bi bi-person-check fs-5"></i>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold text-primary mb-0">Promote to Client</h6>
+                            <span class="small text-muted">You can fill in the details below now or later.</span>
+                        </div>
                     </div>
+
+                    <!-- form to convert the lead -->
                     <div class="mb-3">
-                        <label class="form-label small fw-bold">Phone</label>
-                        <input type="text" class="form-control" name="phone">
+                        <label class="form-label small fw-bold text-muted">
+                            Company Name <span class="fw-normal opacity-75 fst-italic">(Optional)</span>
+                        </label>
+                        <div class="input-group shadow-sm">
+                            <span class="input-group-text bg-body-tertiary border-secondary-subtle text-muted">
+                                <i class="bi bi-building"></i>
+                            </span>
+                            <input type="text" class="form-control shadow-none border-secondary-subtle" name="company"
+                                placeholder="e.g. Acme Corp">
+                        </div>
                     </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">
+                            Phone Number <span class="fw-normal opacity-75 fst-italic">(Optional)</span>
+                        </label>
+                        <div class="input-group shadow-sm">
+                            <span class="input-group-text bg-body-tertiary border-secondary-subtle text-muted">
+                                <i class="bi bi-telephone"></i>
+                            </span>
+                            <input type="text" class="form-control shadow-none border-secondary-subtle" name="phone"
+                                placeholder="+1 234 567 8900">
+                        </div>
+                    </div>
+
                     <div class="mb-4">
-                        <label class="form-label small fw-bold">Address</label>
-                        <input type="text" class="form-control" name="address">
+                        <label class="form-label small fw-bold text-muted">
+                            Address <span class="fw-normal opacity-75 fst-italic">(Optional)</span>
+                        </label>
+                        <div class="input-group shadow-sm">
+                            <span class="input-group-text bg-body-tertiary border-secondary-subtle text-muted">
+                                <i class="bi bi-geo-alt"></i>
+                            </span>
+                            <input type="text" class="form-control shadow-none border-secondary-subtle" name="address"
+                                placeholder="Street, City, Zip Code">
+                        </div>
                     </div>
                 </div>
-                <div class="modal-footer border-0 pt-0">
+
+                <div class="modal-footer border-top-0 px-4 pb-4 pt-0">
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-success fw-semibold">Confirm
-                        Conversion</button>
+                    <button type="submit" class="btn btn-primary fw-semibold shadow-sm">
+                        <i class="bi bi-stars me-1"></i> Confirm Conversion
+                    </button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 {% endfor %}
+
+<!-- add lead modal in manual mode -->
+<div class="modal fade" id="addLeadModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <form action="{{ url_for('submit_lead') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Add Manual Lead</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Name</label>
+                        <input type="text" class="form-control shadow-none" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Email</label>
+                        <input type="email" class="form-control shadow-none" name="email" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold">Message / Notes</label>
+                        <textarea class="form-control shadow-none" name="message" rows="3"
+                            placeholder="Enter a message or notes about the lead..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary fw-semibold">Save Lead</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 {% endblock %}

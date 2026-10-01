@@ -3,6 +3,7 @@
 from extensions import db
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
+from datetime import datetime, timezone
 
 # Define the User model for the database
 class User(UserMixin, db.Model):
@@ -93,6 +94,22 @@ class Lead(db.Model):
     name = db.Column(db.String(150), nullable=False)
     email = db.Column(db.String(150), nullable=False)
     message = db.Column(db.Text, nullable=True)
+    status = db.Column(db.String(20), nullable=False, default='New')
     created_at = db.Column(db.DateTime, default=db.func.now(), nullable=False)
+    updated_at = db.Column(db.DateTime, default=db.func.now(), onupdate=db.func.now(), nullable=False)
     
-    
+    # use a property to calculate the number of days since the lead was last updated
+    @property
+    def days_inactive(self):
+        # if the lead has never been updated, return 0
+        if not self.updated_at:
+            return 0
+        
+        # calculate the number of days since the lead was last updated
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
+        
+        # calculate the difference between now and the last updated time
+        delta = now - self.updated_at
+        
+        # return the number of days as an integer
+        return delta.days

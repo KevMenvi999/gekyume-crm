@@ -1,8 +1,11 @@
 import string
 import random
+import humanize
+from datetime import datetime, timezone
 from functools import wraps
 from flask import flash, redirect, url_for
 from flask_login import current_user
+
 
 # Helper function to generate a random password
 def generate_password(length=8):
@@ -23,3 +26,14 @@ def admin_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
+
+# filter to format datetime objects in a human-readable way
+def timeago_filter(date):
+    # convert an datetime object to a human-readable "time ago" format
+    if date is None:
+        return ""
+    
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    
+    # return the humanized time difference
+    return humanize.naturaltime(now - date)
