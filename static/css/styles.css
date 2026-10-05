@@ -151,7 +151,133 @@
     border-color: rgba(13, 110, 253, 0.15) !important;
 }
 
-.person-icon {
+.person-icon {/* ==========================================================================
+   Card Layout Helpers
+   ========================================================================== */
+
+/* Ensures flex items can shrink below their minimum intrinsic size, preventing overflow */
+.min-w-0 {
+    min-width: 0;
+}
+
+/* Constrains text to a specific maximum width before truncating */
+.text-max-width-170 {
+    max-width: 170px;
+}
+
+/* ==========================================================================
+   Typography Helpers
+   ========================================================================== */
+
+/* Defines small styling for internal headers inside cards (e.g., "Contact Details") */
+.card-inner-header {
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+}
+
+/* Defines a specific font size for metadata elements */
+.metadata-text {
+    font-size: 0.85rem;
+}
+
+/* ==========================================================================
+   Avatars & Modals (Specific usage in Clients/Leads)
+   ========================================================================== */
+
+/* Sets fixed dimensions for avatar badges inside lists or cards */
+.avatar-md {
+    width: 45px;
+    height: 45px;
+    font-size: 1rem;
+}
+
+/* Sets fixed dimensions for larger avatar badges used in detail modals */
+.avatar-lg {
+    width: 50px;
+    height: 50px;
+    font-size: 1.2rem;
+}
+
+/* Ensures the modal overlay background appears correctly */
+.modal-overlay-bg {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+/* Sets a maximum width for the temporary password input to keep it centered and readable */
+.temp-pass-input {
+    max-width: 200px;
+}
     width: 42px;
     height: 42px;
+}
+
+
+/* ==========================================================================
+   Card Layout Helpers
+   ========================================================================== */
+
+/* Ensures flex items can shrink below their minimum intrinsic size, preventing overflow */
+.min-w-0 {
+    min-width: 0;
+}
+
+/* Constrains text to a specific maximum width before truncating */
+.text-max-width-170 {
+    max-width: 170px;
+}
+
+/* ==========================================================================
+   Typography Helpers
+   ========================================================================== */
+
+/* Defines small styling for internal headers inside cards (e.g., "Contact Details") */
+.card-inner-header {
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+}
+
+/* Defines a specific font size for metadata elements */
+.metadata-text {
+    font-size: 0.85rem;
+}
+
+/* ==========================================================================
+   Avatars & Modals (Specific usage in Clients/Leads)
+   ========================================================================== */
+
+/* Sets fixed dimensions for avatar badges inside lists or cards */
+.avatar-md {
+    width: 45px;
+    height: 45px;
+    font-size: 1rem;
+}
+
+/* Sets fixed dimensions for larger avatar badges used in detail modals */
+.avatar-lg {
+    width: 50px;
+    height: 50px;
+    font-size: 1.2rem;
+}
+
+/* Ensures the modal overlay background appears correctly */
+.modal-overlay-bg {
+    background: rgba(0, 0, 0, 0.5);
+}
+
+/* Sets a maximum width for the temporary password input to keep it centered and readable */
+.temp-pass-input {
+    max-width: 200px;
+}
+
+.max-w-500 {
+    max-width: 500px;
+}
+
+.qty-input {
+    width: 70px;
+    background-color: var(--bs-body-bg);
+}
+
+.text-max-width-190 {
+    max-width: 190px;
 }

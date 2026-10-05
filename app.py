@@ -542,9 +542,8 @@ def create_app():
             # Handle form submission for adding a new product
             product_name = request.form.get('product_name', '').strip()
             product_description = request.form.get('product_description', '').strip()
-            product_price = request.form.get('product_price', '0')
-            product_stock = request.form.get('product_stock', '0')
-
+            product_price = request.form.get('product_price') or '0'
+            product_stock = request.form.get('product_stock') or '0'
             # Validate the form data
             if not product_name or not product_price:
                 flash('Product name and price are required', 'danger')
@@ -696,7 +695,7 @@ def create_app():
             quantity = 1
 
         if quantity <= 0:
-            flash('Invalid quantity value', 'danger')
+            flash('This product is currently out of stock.', 'danger')
             return redirect(url_for('products'))
 
         if quantity > product.stock:
