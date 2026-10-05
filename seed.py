@@ -14,7 +14,7 @@ with app.app_context():
     if not existing_user:
         # Create a user admin
         admin = User(username='Kevin Villegas', email='kev@gekyume.com', role='admin')
-        admin.set_password('Newera9879#')
+        admin.set_password('test123')
 
         # save the user to the database
         db.session.add(admin)
@@ -23,7 +23,7 @@ with app.app_context():
         print("Admin user created successfully.")
         print(f"Username: {admin.username}")
         print(f"Email: {admin.email}")
-        print("Password: Newera9879#")
+        print("Password: test123")
         print("role: admin")
     else:
         print("Admin user already exists.") 
