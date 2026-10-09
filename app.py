@@ -474,6 +474,10 @@ def create_app():
                     return redirect(url_for('profile'))
 
 
+            # check if new password is the same as the current password, flash a warning message
+            if current_user.check_password(password):
+                flash('New password cannot be the same as the current password', 'warning')
+                return redirect(url_for('profile'))
 
             # use a try/except block to catch any database errors
             try:
@@ -728,7 +732,7 @@ def create_app():
             )
             # add the order item to the session and commit the changes
             db.session.add(order_item)
-            # reduce the stock of the product by the purchased quantitylogin
+            # reduce the stock of the product by the purchased quantity
             product.stock -= quantity
             # commit the changes to the database
             db.session.commit()

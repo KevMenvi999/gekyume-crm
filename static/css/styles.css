@@ -294,3 +294,20 @@
 .logo-70 {
     width: 70px;
 }
+
+/* Additional utility classes for the profile page */
+.max-w-500 {
+    max-width: 500px;
+}
+
+.fs-065 {
+    font-size: 0.65rem;
+}
+
+.letter-spacing-1 {
+    letter-spacing: 0.5px;
+}
+
+.max-w-950 {
+    max-width: 950px;
+}

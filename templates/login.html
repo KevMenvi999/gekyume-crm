@@ -7,10 +7,11 @@
 <div class="container d-flex justify-content-center align-items-center min-vh-80">
     <div class="card shadow-lg border-0 rounded-4 bg-body-tertiary w-100 max-w-420">
         <div class="card-body p-4 p-md-5">
-            
+
             <!-- Visual header with gekyume logo -->
             <div class="text-center mb-4 d-flex flex-column align-items-center">
-                <img src="{{ url_for('static', filename='img/gklogo.png') }}" alt="Gekyume Logo" class="img-fluid mb-3 logo-70">
+                <img src="{{ url_for('static', filename='img/gklogo.png') }}" alt="Gekyume Logo"
+                    class="img-fluid mb-3 logo-70">
                 <h4 class="fw-bold mb-1 w-100">Welcome Back</h4>
                 <p class="text-muted small w-100">Sign in to continue to Gekyume CRM</p>
             </div>
@@ -21,39 +22,52 @@
 
                 <!-- Email Input -->
                 <div class="form-floating mb-3">
-                    <input type="email" name="email" id="emailInput" class="form-control border-secondary bg-transparent" placeholder="name@example.com" required>
+                    <input type="email" name="email" id="emailInput"
+                        class="form-control border-secondary bg-transparent" placeholder="name@example.com" required>
                     <label for="emailInput" class="text-muted"><i class="bi bi-envelope me-2"></i>Email</label>
                 </div>
 
                 <!-- Password Input -->
-                <div class="form-floating mb-4">
-                    <input type="password" name="password" id="passwordInput" class="form-control border-secondary bg-transparent" placeholder="Password" required>
-                    <label for="passwordInput" class="text-muted"><i class="bi bi-lock me-2"></i>Password</label>
+                <div class="form-floating mb-4 input-group">
+                    <div class="form-floating flex-grow-1">
+                        <input type="password" name="password" id="passwordInput"
+                            class="form-control border-secondary bg-transparent" placeholder="Password" required>
+                        <label for="passwordInput" class="text-muted"><i class="bi bi-lock me-2"></i>Password</label>
+                    </div>
+                    <button type="button"
+                        class="btn btn-outline-secondary border-secondary bg-transparent text-muted toggle-password-btn"
+                        data-target="passwordInput">
+                        <i class="bi bi-eye"></i>
+                    </button>
                 </div>
 
                 <!-- Remember Me & Forgot Password -->
                 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 mb-4 small">
                     <div class="form-check text-nowrap">
-                        <input class="form-check-input border-secondary" type="checkbox" name="remember" id="rememberCheck">
+                        <input class="form-check-input border-secondary" type="checkbox" name="remember"
+                            id="rememberCheck">
                         <label class="form-check-label text-muted" for="rememberCheck">
                             Remember me
                         </label>
                     </div>
-                    <a href="#" class="text-decoration-none fw-medium text-nowrap" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">Forgot password?</a>
+                    <a href="#" class="text-decoration-none fw-medium text-nowrap" data-bs-toggle="modal"
+                        data-bs-target="#forgotPasswordModal">Forgot password?</a>
                 </div>
 
                 <!-- Submit Button -->
-                <button type="submit" class="btn btn-primary w-100 py-3 fw-bold d-flex justify-content-center align-items-center gap-2">
+                <button type="submit"
+                    class="btn btn-primary w-100 py-3 fw-bold d-flex justify-content-center align-items-center gap-2">
                     Sign in <i class="bi bi-box-arrow-in-right"></i>
                 </button>
             </form>
-            
+
         </div>
     </div>
 </div>
 
 <!-- Forgot password modal -->
-<div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordModalLabel" aria-hidden="true">
+<div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
             <div class="modal-header border-bottom-0 pb-0">
@@ -65,9 +79,11 @@
                 </div>
                 <h5 class="fw-bold mb-3">Locked out?</h5>
                 <p class="text-muted small mb-4">
-                    For security reasons, only system administrators can reset passwords. Please contact your manager or system admin to regain access.
+                    For security reasons, only system administrators can reset passwords. Please contact your manager or
+                    system admin to regain access.
                 </p>
-                <button type="button" class="btn btn-secondary w-100 fw-medium" data-bs-dismiss="modal">Understood</button>
+                <button type="button" class="btn btn-secondary w-100 fw-medium"
+                    data-bs-dismiss="modal">Understood</button>
             </div>
         </div>
     </div>

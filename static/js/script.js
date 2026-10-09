@@ -96,5 +96,35 @@ document.addEventListener('DOMContentLoaded', function () {
     // 4. TOOLTIP INITIALIZATION BOOTSTRAP
     const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
     const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+
+
+    // 5. PASSWORD TOGGLE FUNCTIONALITY
+    const togglePasswordBtns = document.querySelectorAll('.toggle-password-btn');
+
+    togglePasswordBtns.forEach(button => {
+        button.addEventListener('click', function() {
+
+            // Get the target input field using the data-target attribute
+            const targetId = this.getAttribute('data-target');
+            const targetInput = document.getElementById(targetId);
+            
+            // If the target input field exists, toggle its type and the icon
+            if (targetInput) {
+                const icon = this.querySelector('i');
+                
+                // If the input is hidden, show it
+                if (targetInput.type === 'password') {
+                    targetInput.type = 'text';
+                    icon.classList.remove('bi-eye');
+                    icon.classList.add('bi-eye-slash');
+                // If the input is visible, hide it
+                } else {
+                    targetInput.type = 'password';
+                    icon.classList.remove('bi-eye-slash');
+                    icon.classList.add('bi-eye');
+                }
+            }
+        });
+    });
     
 });

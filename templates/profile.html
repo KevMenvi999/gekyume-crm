@@ -3,123 +3,207 @@
 {% block title %}{{title}}{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
+<div class="container py-4 d-flex justify-content-center align-items-center">
+    <div class="card shadow-lg border-0 rounded-4 bg-body-tertiary w-100 max-w-950">
+        <div class="row g-0">
 
-        <div class="card shadow px-4 py-4">
-            <!-- main information header -->
-            <div class="card-header text-center bg-transparent px-5 py-4">
-                {{ avatar_badge(current_user.username, current_user.id, size='80px', font_size='2.5rem') }}
-                <h4 class="mt-2 mb-0">{{ current_user.username }}</h4>
-                <span class="badge rounded-pill text-uppercase mt-1 
-                    {% if current_user.role == 'admin' %} bg-warning text-dark 
-                    {% else %} bg-primary {% endif %}" style="font-size: 0.65rem; letter-spacing: 0.5px;">
-                    {{ current_user.role }}
-                </span>
+            <!-- Left Column: Identity and Avatar -->
+            <div
+                class="col-lg-4 p-4 p-md-5 d-flex flex-column justify-content-center align-items-center text-center border-end border-secondary border-opacity-10">
+                {{ avatar_badge(current_user.username, current_user.id, size='90px', font_size='2.5rem') }}
+                <h4 class="fw-bold mt-3 mb-1">{{ current_user.username }}</h4>
+                <div class="mb-4">
+                    <span class="badge rounded-pill text-uppercase fs-065 letter-spacing-1 px-3 py-1 
+                        {% if current_user.role == 'admin' %} bg-warning text-dark 
+                        {% else %} bg-primary text-white {% endif %}">
+                        {{ current_user.role }}
+                    </span>
+                </div>
+                <div class="d-grid w-100">
+                    <button class="btn btn-outline-primary px-4 py-2 rounded-pill fw-semibold btn-sm"
+                        data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                        <i class="bi bi-pencil-square me-2"></i> Edit Profile
+                    </button>
+                </div>
             </div>
 
-            <!-- body with user information -->
-            <div class="card-body px-5 py-4">
-                <div class="row mb-3 d-flex justify-content-between">
-                    <span class="col-5 text-muted"><i class="bi bi-envelope me-2"></i>Email</span>
-                    <div class="col-7 text-end">{{ current_user.email }}</div>
+            <!-- Right Column: Personal and Business Information -->
+            <div class="col-lg-8 p-4 p-md-5 d-flex flex-column justify-content-center">
+
+                <!-- Personal Information Section -->
+                <h6 class="fw-bold mb-3 text-muted text-uppercase small letter-spacing-1">Personal Information</h6>
+                <div class="d-flex flex-column gap-2 mb-4">
+
+                    <!-- Email -->
+                    <div
+                        class="d-flex justify-content-between align-items-center py-2 px-3 rounded-3 bg-body shadow-sm">
+                        <div class="text-muted small d-flex align-items-center gap-2">
+                            <i class="bi bi-envelope fs-6 text-primary"></i>
+                            <span>Email</span>
+                        </div>
+                        <span class="fw-medium text-break text-end small">{{ current_user.email }}</span>
+                    </div>
+
+                    <!-- Member Since -->
+                    <div
+                        class="d-flex justify-content-between align-items-center py-2 px-3 rounded-3 bg-body shadow-sm">
+                        <div class="text-muted small d-flex align-items-center gap-2">
+                            <i class="bi bi-calendar3 fs-6 text-primary"></i>
+                            <span>Member Since</span>
+                        </div>
+                        <span class="fw-medium text-end small">{{ current_user.created_at.strftime('%b %d, %Y')
+                            }}</span>
+                    </div>
+
                 </div>
-                <div class="row mb-3 d-flex justify-content-between">
-                    <span class="col-5 text-muted"><i class="bi bi-calendar3 me-2"></i>Member Since</span>
-                    <div class="col-7 text-end">{{ current_user.created_at.strftime('%b %d, %Y') }}</div>
-                </div>
-                <!-- business information -->
+
+                <!-- Business Information Section -->
                 {% if client_profile %}
-                <hr class="my-4 opacity-25">
-                <strong class="text-muted justify-content-center d-flex">Business Information</strong>
-                <div class="d-flex justify-content-between align-items-center py-2 ">
-                    <span class="text-muted"><i class="bi bi-building me-2"></i>Company</span>
-                    <span class="{% if client_profile.company %}fw-medium{% else %}text-muted fst-italic{% endif %}">
-                        {{ client_profile.company if client_profile.company else '—' }}
-                    </span>
-                </div>
-                <div class="d-flex justify-content-between align-items-center py-2 ">
-                    <span class="col-5 text-muted"><i class="bi bi-telephone me-2"></i>Phone</span>
-                    <span class="{% if client_profile.phone %}fw-medium{% else %}text-muted fst-italic{% endif %}">
-                        {{ client_profile.phone if client_profile.phone else '—' }}
-                    </span>
-                </div>
-                <div class="d-flex justify-content-between align-items-center py-2 ">
-                    <span class="col-5 text-muted"><i class="bi bi-geo-alt me-2"></i>Address</span>
-                    <span class="{% if client_profile.address %}fw-medium{% else %}text-muted fst-italic{% endif %}">
-                        {{ client_profile.address if client_profile.address else ' — ' }}
-                    </span>
+                <h6 class="fw-bold mb-3 text-muted text-uppercase small letter-spacing-1">Business Information</h6>
+                <div class="d-flex flex-column gap-2">
+
+                    <!-- Company -->
+                    <div
+                        class="d-flex justify-content-between align-items-center py-2 px-3 rounded-3 bg-body shadow-sm">
+                        <div class="text-muted small d-flex align-items-center gap-2">
+                            <i class="bi bi-building fs-6 text-primary"></i>
+                            <span>Company</span>
+                        </div>
+                        <span
+                            class="fw-medium text-end small {% if client_profile.company %}{% else %}text-muted fst-italic{% endif %}">
+                            {{ client_profile.company if client_profile.company else '—' }}
+                        </span>
+                    </div>
+
+                    <!-- Phone -->
+                    <div
+                        class="d-flex justify-content-between align-items-center py-2 px-3 rounded-3 bg-body shadow-sm">
+                        <div class="text-muted small d-flex align-items-center gap-2">
+                            <i class="bi bi-telephone fs-6 text-primary"></i>
+                            <span>Phone</span>
+                        </div>
+                        <span
+                            class="fw-medium text-end small {% if client_profile.phone %}{% else %}text-muted fst-italic{% endif %}">
+                            {{ client_profile.phone if client_profile.phone else '—' }}
+                        </span>
+                    </div>
+
+                    <!-- Address -->
+                    <div
+                        class="d-flex justify-content-between align-items-center py-2 px-3 rounded-3 bg-body shadow-sm">
+                        <div class="text-muted small d-flex align-items-center gap-2">
+                            <i class="bi bi-geo-alt fs-6 text-primary"></i>
+                            <span>Address</span>
+                        </div>
+                        <span
+                            class="fw-medium text-end small {% if client_profile.address %}{% else %}text-muted fst-italic{% endif %}">
+                            {{ client_profile.address if client_profile.address else '—' }}
+                        </span>
+                    </div>
+
                 </div>
                 {% endif %}
-            </div>
 
-
-            <!-- Footer -->
-            <div class="card-footer bg-transparent text-end px-5 py-4">
-                <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
-                    data-bs-target="#editProfileModal">
-                    <i class="bi bi-pencil-square me-1"></i> Edit Profile
-                </button>
             </div>
 
         </div>
-
     </div>
 </div>
+
 <!-- Edit Profile Modal -->
 <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="editProfileModalLabel">Edit Profile</h5>
+    <div class="modal-dialog modal-dialog-centered max-w-500">
+        <div class="modal-content border-0 shadow-lg rounded-4 bg-body-tertiary">
+            <div class="modal-header border-bottom-0 pb-0 px-4 pt-4">
+                <h5 class="modal-title fw-bold" id="editProfileModalLabel">Edit Profile</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body">
-                <!-- Edit profile form goes here -->
+
+            <div class="modal-body px-4 py-3">
                 <form action="{{ url_for('profile') }}" method="POST" id="editProfileForm">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <div class="mb-3">
-                        <label for="username" class="form-label">Full name</label>
-                        <input type="text" class="form-control" id="username" name="edit_fullname"
-                            value="{{ current_user.username }}" required>
+
+                    <div class="form-floating mb-3">
+                        <input type="text" class="form-control border-secondary bg-transparent" id="username"
+                            name="edit_fullname" value="{{ current_user.username }}" placeholder="Full name" required>
+                        <label for="username" class="text-muted">Full name</label>
                     </div>
+
                     {% if current_user.role == 'admin'%}
-                    <div class="mb-3">
-                        <label for="email" class="form-label">Email</label>
-                        <input type="email" class="form-control" id="email" name="edit_email"
-                            value="{{ current_user.email }}" required>
+                    <div class="form-floating mb-3">
+                        <input type="email" class="form-control border-secondary bg-transparent" id="email"
+                            name="edit_email" value="{{ current_user.email }}" placeholder="Email" required>
+                        <label for="email" class="text-muted">Email</label>
                     </div>
                     {% endif %}
+
                     {% if current_user.role == 'client' %}
-                    <div class="mb-3">
-                        <label for="phone" class="form-label">Phone</label>
-                        <input type="tel" class="form-control" id="phone" name="edit_phone"
-                            value="{{ client_profile.phone }}" required>
+                    <div class="form-floating mb-3">
+                        <input type="tel" class="form-control border-secondary bg-transparent" id="phone"
+                            name="edit_phone" value="{{ client_profile.phone }}" placeholder="Phone" required>
+                        <label for="phone" class="text-muted">Phone</label>
                     </div>
-                    <div class="mb-3">
-                        <label for="address" class="form-label">Address</label>
-                        <input type="text" class="form-control" id="address" name="edit_address"
-                            value="{{ client_profile.address if client_profile.address else '-' }}">
+                    <div class="form-floating mb-3">
+                        <input type="text" class="form-control border-secondary bg-transparent" id="address"
+                            name="edit_address" value="{{ client_profile.address if client_profile.address else '' }}"
+                            placeholder="Address">
+                        <label for="address" class="text-muted">Address</label>
                     </div>
                     {% endif %}
-                    <hr class="my-4 opacity-25">
-                    <strong class="text-muted justify-content-center d-flex">Change Password</strong>
-                    <div class="mb-3">
-                        <label for="password" class="form-label">Password</label>
-                        <input type="password" class="form-control" id="password" name="edit_password"
-                            placeholder="Leave blank to keep current password">
+
+                    <!-- Password Change Button -->
+                    <div class="text-center my-3">
+                        <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 text-muted" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#passwordCollapse" aria-expanded="false"
+                            aria-controls="passwordCollapse" style="font-size: 0.85rem;">
+                            <i class="bi bi-key me-1"></i> Change password (optional)
+                        </button>
                     </div>
-                    <div class="mb-3">
-                        <label for="password_confirm" class="form-label">Confirm Password</label>
-                        <!-- Add an oninput event to check if the passwords match -->
-                        <input type="password" class="form-control" id="password_confirm" name="password_confirm"
-                            placeholder="Leave blank to keep current password"
-                            oninput="this.setCustomValidity(this.value !== document.getElementById('password').value ? 'Passwords do not match' : '')">
+
+                    <!-- Password Change Collapse -->
+                    <div class="collapse" id="passwordCollapse">
+                        <div class="p-3 rounded-3 bg-body border border-secondary border-opacity-25 mb-3">
+
+                            <!-- new password -->
+                            <div class="input-group mb-3">
+                                <div class="form-floating flex-grow-1">
+                                    <input type="password" class="form-control border-secondary bg-transparent"
+                                        id="password" name="edit_password" placeholder="New Password">
+                                    <label for="password" class="text-muted">New Password</label>
+                                </div>
+                                <button
+                                    class="btn btn-outline-secondary border-secondary bg-transparent text-muted toggle-password-btn"
+                                    type="button" data-target="password">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+
+                            <!-- Confirm Password -->
+                            <div class="input-group mb-0">
+                                <div class="form-floating flex-grow-1">
+                                    <input type="password" class="form-control border-secondary bg-transparent"
+                                        id="password_confirm" name="password_confirm" placeholder="Confirm Password"
+                                        oninput="this.setCustomValidity(this.value !== document.getElementById('password').value ? 'Passwords do not match' : '')">
+                                    <label for="password_confirm" class="text-muted">Confirm New Password</label>
+                                </div>
+                                <button
+                                    class="btn btn-outline-secondary border-secondary bg-transparent text-muted toggle-password-btn"
+                                    type="button" data-target="password_confirm">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+
+                        </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Discard changes</button>
-                        <button type="submit" form="editProfileForm" class="btn btn-primary">Save Changes</button>
+
                 </form>
+            </div>
+
+            <div class="modal-footer border-top-0 px-4 pb-4 pt-0">
+                <button type="button" class="btn btn-secondary px-4 py-2 rounded-pill fw-medium btn-sm"
+                    data-bs-dismiss="modal">Discard</button>
+                <button type="submit" form="editProfileForm"
+                    class="btn btn-primary px-4 py-2 rounded-pill fw-semibold btn-sm">Save Changes</button>
             </div>
         </div>
     </div>
