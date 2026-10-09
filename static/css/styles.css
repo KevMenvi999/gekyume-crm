@@ -281,3 +281,16 @@
 .text-max-width-190 {
     max-width: 190px;
 }
+
+/* login utilities */
+.min-vh-80 {
+    min-height: 80vh;
+}
+
+.max-w-420 {
+    max-width: 420px;
+}
+
+.logo-70 {
+    width: 70px;
+}

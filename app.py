@@ -728,7 +728,7 @@ def create_app():
             )
             # add the order item to the session and commit the changes
             db.session.add(order_item)
-            # reduce the stock of the product by the purchased quantity
+            # reduce the stock of the product by the purchased quantitylogin
             product.stock -= quantity
             # commit the changes to the database
             db.session.commit()
@@ -932,17 +932,23 @@ def create_app():
         # If the user is already authenticated, redirect them to the dashboard
         if current_user.is_authenticated:
             return redirect(url_for('dashboard'))
-
+        
         if request.method == 'POST':
+            
             email = request.form.get('email')
             password = request.form.get('password')
+            # capture checkbox value for "remember me" functionality
+            remember_me = True if request.form.get('remember-login') == 'on' else False
+            
             try:
                 # Query the user from the database based on the provided email
                 user = User.query.filter_by(email=email).first()
 
                 # Check if the username and password are correct
                 if user and user.check_password(password):
-                    login_user(user)
+                    # pass the status of remember check as a remember argument to the login_user function,
+                    # so the user can stay logged in across sessions if they choose to
+                    login_user(user, remember=remember_me)
                     return redirect(url_for('dashboard'))
                 else:
                     flash('Invalid email or password', 'danger')
