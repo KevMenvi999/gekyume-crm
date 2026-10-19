@@ -8,7 +8,7 @@ from models import User, Client, Product, Order, OrderItem, MovementStock, Lead
 # Import the wraps function from functools for creating decorators
 from functools import wraps
 # Import the datetime module for handling date and time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 # import the helper functions from helpers.py
 from helpers import generate_password, admin_required, timeago_filter
 
@@ -26,6 +26,10 @@ def create_app():
     # Configure the database URI and disable track modifications
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///gekyume.db'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    
+    # config 30 days of session lifetime
+    app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=30)
+    
     
     # give to jinja the timeago_filter to use it in the templates
     app.jinja_env.filters['timeago'] = timeago_filter    
@@ -127,7 +131,7 @@ def create_app():
             # Create a new user for the client
             new_user = User(
                 username=lead.name, 
-                email=lead.email, 
+                email=lead.email,
                 role='client')
             # Set a default password for the new user
             new_user.set_password(default_password)
@@ -446,8 +450,6 @@ def create_app():
             # Handle form submission for editing the profile
             fullname = request.form.get('edit_fullname', ' ').strip()
             email = request.form.get('edit_email', '').strip().lower()
-            password = request.form.get('edit_password')
-            confirm_pass = request.form.get('password_confirm')
             phone = request.form.get('edit_phone')
             address = request.form.get('edit_address')
  
@@ -455,15 +457,6 @@ def create_app():
             if not fullname:
                 flash('Full name is required', 'danger')
                 return redirect(url_for('profile'))
-            
-            # check if password or confirm password fields are filled, if so, check if they match
-            if password or confirm_pass:
-                if not password or not confirm_pass:
-                    flash('Please fill in both password fields', 'danger')
-                    return redirect(url_for('profile'))
-                if password != confirm_pass:
-                    flash('Passwords do not match', 'danger')
-                    return redirect(url_for('profile'))
             
             
             # check if the new email is already taken by another user
@@ -473,12 +466,6 @@ def create_app():
                     flash('Email already exists', 'danger')
                     return redirect(url_for('profile'))
 
-
-            # check if new password is the same as the current password, flash a warning message
-            if current_user.check_password(password):
-                flash('New password cannot be the same as the current password', 'warning')
-                return redirect(url_for('profile'))
-
             # use a try/except block to catch any database errors
             try:
                 # if current user is admin
@@ -487,9 +474,6 @@ def create_app():
                         # update the current user's email
                         current_user.email = email
                         
-                    # if password is provided, update the current user's password
-                    if password:
-                        current_user.set_password(password)
                         
                     # update current user's full name
                     current_user.username = fullname
@@ -506,10 +490,6 @@ def create_app():
                     # update the client's phone and address
                     client_profile.phone = phone if phone else '-'
                     client_profile.address = address if address else '-'
-
-                    # update the current user's password if provided
-                    if password:
-                        current_user.set_password(password)
 
                     # update the current user's full name
                     current_user.username = fullname            
@@ -533,6 +513,116 @@ def create_app():
         # get method to retrieve the current user's profile information
         client_profile = Client.query.filter_by(user_id=current_user.id).first()
         return render_template("profile.html", title="Profile", client_profile=client_profile)
+
+
+    # settings route
+    @app.route('/settings', methods=['GET', 'POST'])
+    @login_required
+    def settings():
+        if request.method == 'POST':
+            
+            # capture the form type from the form submission to determine which settings are being updated
+            form_type = request.form.get('form_type')
+            
+            if form_type == 'preferences':
+                
+                try:
+                    # capture the base currency and default view from the form submission, with default values if not provided
+                    dark_mode_value = request.form.get('dark_mode')
+                    
+                    if dark_mode_value == '1':
+                        current_user.dark_mode = True
+                    else:
+                        current_user.dark_mode = False
+                    
+                    # capture the default view from the form submission, with a default value of 'dashboard' if not provided
+                    default_view = request.form.get('default_view', 'dashboard')
+                    
+                    # whitelist for client
+                    client_allowed_views = ['dashboard', 'products', 'orders']
+                    
+                    # if a client user is trying to set a default view that is not allowed, flash an error message and redirect to the settings page
+                    if current_user.role != 'admin' and default_view not in client_allowed_views:
+                        flash('Invalid default view for client', 'danger')
+                        return redirect(url_for('settings'))
+                    else:
+                        # update the current user's default view
+                        current_user.default_view = default_view
+                    
+                    # commit the changes to the database
+                    db.session.commit()
+                    flash('Preferences updated successfully', 'success')
+                    return redirect(url_for('settings'))
+                except Exception as e:
+                    db.session.rollback()
+                    flash(f'An error occurred while updating preferences: {str(e)}', 'danger')
+                    print(e)
+                    return redirect(url_for('settings'))
+                    
+            
+            elif form_type == 'password_update':
+                
+                # capture the new password and confirm password from the form submission
+                password = request.form.get('new_password')
+                confirm_pass = request.form.get('password_confirm')
+                
+                # check if password or confirm password fields are filled, if so, check if they match
+                if password or confirm_pass:
+                    if not password or not confirm_pass:
+                        flash('Please fill in both password fields', 'danger')
+                        return redirect(url_for('settings'))
+                    if password != confirm_pass:
+                        flash('Passwords do not match', 'danger')
+                        return redirect(url_for('settings'))
+                    
+                    # check if new password is the same as the current password, flash a warning message
+                    if current_user.check_password(password):
+                        flash('New password cannot be the same as the current password', 'warning')
+                        return redirect(url_for('settings'))
+                    
+                    try:
+                        # update the current user's password
+                        current_user.set_password(password)
+                        db.session.commit()
+                        flash('Password updated successfully', 'success')
+                        return redirect(url_for('settings'))
+                    except Exception as e:
+                        db.session.rollback()
+                        flash(f'An error occurred while updating the password: {str(e)}', 'danger')
+                        print(e)
+                        return redirect(url_for('settings'))    
+        
+        return render_template("settings.html", title="Settings")
+
+
+
+    # create a route to manage asynchronous switch-toggle for dark mode preference
+    @app.route('/update_theme', methods=['POST'])
+    @login_required
+    def update_theme():
+        
+        # get the JSON data from the request
+        data = request.get_json()
+        
+        # get the dark mode preference from the JSON data
+        is_dark = data.get('dark_mode')
+        
+        if is_dark is not None:
+            try:
+                # update the current user's dark mode preference based on the received data
+                current_user.dark_mode = is_dark
+                db.session.commit()
+                return jsonify({'success': True, 'message': 'Theme updated successfully'})
+            except Exception as e:
+                # rollback the session in case of an error
+                db.session.rollback()
+                app.logger.error(f'Error updating theme: {e}')
+                return jsonify({'success': False, 'message': 'An error occurred while updating the theme'}), 500
+        
+        # fallback response if dark mode preference is not provided in the request
+        return jsonify({'success': False, 'message': 'Invalid request data'}), 400
+
+
 
     @app.route('/products', methods=['GET', 'POST'])
     @login_required
@@ -942,7 +1032,7 @@ def create_app():
             email = request.form.get('email')
             password = request.form.get('password')
             # capture checkbox value for "remember me" functionality
-            remember_me = True if request.form.get('remember-login') == 'on' else False
+            remember_me = True if request.form.get('remember') == 'on' else False
             
             try:
                 # Query the user from the database based on the provided email
@@ -953,7 +1043,7 @@ def create_app():
                     # pass the status of remember check as a remember argument to the login_user function,
                     # so the user can stay logged in across sessions if they choose to
                     login_user(user, remember=remember_me)
-                    return redirect(url_for('dashboard'))
+                    return redirect(url_for(user.default_view))  # Redirect to the user's default view (dashboard or orders)
                 else:
                     flash('Invalid email or password', 'danger')
                     return redirect(url_for('login'))
@@ -965,7 +1055,7 @@ def create_app():
         # Render the login page for GET requests
         return render_template("login.html", title="Login")    
         
-
+        
     @app.route('/logout')
     @login_required 
     def logout():

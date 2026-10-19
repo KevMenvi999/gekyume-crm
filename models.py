@@ -13,6 +13,10 @@ class User(UserMixin, db.Model):
     password_hash = db.Column(db.String(256), nullable=False)
     role = db.Column(db.String(50), nullable=False, default='client')
     created_at = db.Column(db.DateTime, default=db.func.now())
+    
+    # System settings for the user
+    dark_mode = db.Column(db.Boolean, default=False)
+    default_view = db.Column(db.String(20), default='dashboard')
 
     # Define a method to set the password hash
     def set_password(self, password):

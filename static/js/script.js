@@ -4,34 +4,65 @@
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    
+
     // 1. THEME SWITCHER
-    
+
     const themeSwitch = document.getElementById('theme-switch');
     if (themeSwitch) {
-        const currentTheme = localStorage.getItem('theme');
-        if (currentTheme === 'dark') {
-            document.documentElement.setAttribute('data-bs-theme', 'dark');
+
+        // Set the initial state of the switch based on the current theme
+        if (document.documentElement.getAttribute('data-bs-theme') === 'dark') {
             themeSwitch.checked = true;
         } else {
-            document.documentElement.setAttribute('data-bs-theme', 'light');
             themeSwitch.checked = false;
         }
-        
+
         themeSwitch.addEventListener('change', function () {
-            if (this.checked) {
+            const isDarkMode = this.checked;
+
+            if (isDarkMode) {
                 document.documentElement.setAttribute('data-bs-theme', 'dark');
                 localStorage.setItem('theme', 'dark');
             } else {
                 document.documentElement.setAttribute('data-bs-theme', 'light');
                 localStorage.setItem('theme', 'light');
             }
+
+            // Retrieve the CSRF token from the meta tag
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            // Send the theme preference to the server
+            fetch('/update_theme', {
+                // Use POST method to send the theme preference
+                method: 'POST',
+                // Set the content type to JSON
+                headers: {
+                    'Content-Type': 'application/json',
+                    // Include the CSRF token in the headers for security
+                    'X-CSRFToken': csrfToken
+                },
+                // Send the theme preference as JSON in the request body
+                body: JSON.stringify({ dark_mode: isDarkMode })
+            })
+            // Handle the response from the server
+            .then(response => response.json())
+            // Log the success or failure of the theme update on the server
+            .then(data => {
+                if (data.success) {
+                    console.log('Theme updated successfully on the server.');
+                } else {
+                    console.error('Failed to update theme on the server:', data.message);
+                }
+            })
+            // Catch any errors that occur during the fetch request
+            .catch (error => {
+                console.error('Error while updating theme on the server:', error);
+            }); 
         });
     }
 
-    
+
     // 2. TABLE AND CARDS SEARCH FUNCTIONALITY
-    
+
     function filterData(inputId, itemsSelector) {
         const searchInput = document.getElementById(inputId);
         const items = document.querySelectorAll(itemsSelector);
@@ -43,9 +74,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 items.forEach(item => {
                     const itemText = item.textContent.toLowerCase();
                     if (itemText.includes(filterText)) {
-                        item.style.display = ''; 
+                        item.style.display = '';
                     } else {
-                        item.style.display = 'none'; 
+                        item.style.display = 'none';
                     }
                 });
             });
@@ -62,27 +93,27 @@ document.addEventListener('DOMContentLoaded', function () {
     filterData('leadSearch', '.lead-item');
 
 
-    
+
     // 3. COPY CREDENTIALS TO CLIPBOARD (MODALS)
 
-    document.addEventListener('click', function(event) {
+    document.addEventListener('click', function (event) {
         // Check if the clicked element is a copy button or inside a copy button
         const copyBtn = event.target.closest('.btn-copy-creds');
-        
+
         if (!copyBtn) return; // if not a copy button, exit
 
         const targetId = copyBtn.getAttribute('data-target');
         const inputElement = document.getElementById(targetId);
-        
+
         if (!inputElement) return;
 
         // copy the value of the input to the clipboard
         navigator.clipboard.writeText(inputElement.value).then(() => {
             const originalHTML = copyBtn.innerHTML;
-            
+
             copyBtn.innerHTML = '<i class="bi bi-check2"></i> Copied!';
             copyBtn.classList.replace('btn-outline-info', 'btn-success');
-            
+
             setTimeout(() => {
                 copyBtn.innerHTML = originalHTML;
                 copyBtn.classList.replace('btn-success', 'btn-outline-info');
@@ -102,22 +133,22 @@ document.addEventListener('DOMContentLoaded', function () {
     const togglePasswordBtns = document.querySelectorAll('.toggle-password-btn');
 
     togglePasswordBtns.forEach(button => {
-        button.addEventListener('click', function() {
+        button.addEventListener('click', function () {
 
             // Get the target input field using the data-target attribute
             const targetId = this.getAttribute('data-target');
             const targetInput = document.getElementById(targetId);
-            
+
             // If the target input field exists, toggle its type and the icon
             if (targetInput) {
                 const icon = this.querySelector('i');
-                
+
                 // If the input is hidden, show it
                 if (targetInput.type === 'password') {
                     targetInput.type = 'text';
                     icon.classList.remove('bi-eye');
                     icon.classList.add('bi-eye-slash');
-                // If the input is visible, hide it
+                    // If the input is visible, hide it
                 } else {
                     targetInput.type = 'password';
                     icon.classList.remove('bi-eye-slash');
@@ -126,5 +157,5 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     });
-    
+
 });

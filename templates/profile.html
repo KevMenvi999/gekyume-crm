@@ -25,6 +25,15 @@
                         <i class="bi bi-pencil-square me-2"></i> Edit Profile
                     </button>
                 </div>
+
+                <!-- change password button-->
+                <div class="text-center my-3">
+                    <a href="{{ url_for('settings') }}"
+                        class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 text-muted text-decoration-none"
+                        style="font-size: 0.85rem;">
+                        <i class="bi bi-key me-1"></i> Change password
+                    </a>
+                </div>
             </div>
 
             <!-- Right Column: Personal and Business Information -->
@@ -150,52 +159,6 @@
                         <label for="address" class="text-muted">Address</label>
                     </div>
                     {% endif %}
-
-                    <!-- Password Change Button -->
-                    <div class="text-center my-3">
-                        <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 text-muted" type="button"
-                            data-bs-toggle="collapse" data-bs-target="#passwordCollapse" aria-expanded="false"
-                            aria-controls="passwordCollapse" style="font-size: 0.85rem;">
-                            <i class="bi bi-key me-1"></i> Change password (optional)
-                        </button>
-                    </div>
-
-                    <!-- Password Change Collapse -->
-                    <div class="collapse" id="passwordCollapse">
-                        <div class="p-3 rounded-3 bg-body border border-secondary border-opacity-25 mb-3">
-
-                            <!-- new password -->
-                            <div class="input-group mb-3">
-                                <div class="form-floating flex-grow-1">
-                                    <input type="password" class="form-control border-secondary bg-transparent"
-                                        id="password" name="edit_password" placeholder="New Password">
-                                    <label for="password" class="text-muted">New Password</label>
-                                </div>
-                                <button
-                                    class="btn btn-outline-secondary border-secondary bg-transparent text-muted toggle-password-btn"
-                                    type="button" data-target="password">
-                                    <i class="bi bi-eye"></i>
-                                </button>
-                            </div>
-
-                            <!-- Confirm Password -->
-                            <div class="input-group mb-0">
-                                <div class="form-floating flex-grow-1">
-                                    <input type="password" class="form-control border-secondary bg-transparent"
-                                        id="password_confirm" name="password_confirm" placeholder="Confirm Password"
-                                        oninput="this.setCustomValidity(this.value !== document.getElementById('password').value ? 'Passwords do not match' : '')">
-                                    <label for="password_confirm" class="text-muted">Confirm New Password</label>
-                                </div>
-                                <button
-                                    class="btn btn-outline-secondary border-secondary bg-transparent text-muted toggle-password-btn"
-                                    type="button" data-target="password_confirm">
-                                    <i class="bi bi-eye"></i>
-                                </button>
-                            </div>
-
-                        </div>
-                    </div>
-
                 </form>
             </div>
 
