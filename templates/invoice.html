@@ -2,107 +2,114 @@
 {% block title %}{{title}}{% endblock %}
 
 {% block content %}
-<!-- action buttons (These won't be printed due to d-print-none) -->
-<div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
-    <a href="{{ url_for('orders') }}" class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left"></i> Back to Orders
-    </a>
-    <button onclick="window.print()" class="btn btn-primary">
-        <i class="bi bi-printer"></i> Print / Save as PDF
-    </button>
-</div>
+<div class="container py-4">
 
-<!-- main container -->
-<div class="card invoice-container">
-    <div class="card-body p-5">
-        
-        <!-- Header  -->
-        <div class="row border-bottom pb-4 mb-4 align-items-center">
-            <div class="col-sm-6">
-                <h2 class="fw-bold text-primary mb-0">Gekyume CRM</h2>
-            </div>
-            <div class="col-sm-6 text-end">
-                <h3 class="text-uppercase fw-bold text-secondary mb-1">INVOICE</h3>
-                <p class="mb-0 fs-5"><strong># {{ "%04d"|format(order.id) }}</strong></p>
-            </div>
-        </div>
+    <!-- action buttons (These won't be printed due to d-print-none) -->
+    <!-- d-grid en móvil hace que se apilen 100% ancho, d-sm-flex los pone en fila en pantallas más grandes -->
+    <div class="d-grid d-sm-flex justify-content-sm-between gap-3 mb-4 d-print-none">
+        <a href="{{ url_for('orders') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i> Back to Orders
+        </a>
+        <!-- Cambio 1: Le quitamos el window.print(), cambiamos el icono y le damos un ID -->
+        <button id="downloadPdfBtn" class="btn btn-primary">
+            <i class="bi bi-download me-2"></i> Download PDF
+        </button>
+    </div>
 
-        <!-- invoice body -->
-        <div class="row mb-5">
-            <!-- Seller -->
-            <div class="col-sm-4">
-                <h6 class="text-uppercase text-muted fw-bold mb-2">From:</h6>
-                <div>
-                    <strong>Gekyume Solutions</strong><br>
-                    123 Tech Avenue, Suite 400<br>
-                    Bogotá, Colombia<br>
-                    Email: kev@gekyume.com
+    <!-- main container -->
+    <!-- Cambio 2: Le agregamos el ID "invoiceContent" para que JS sepa qué capturar -->
+    <div id="invoiceContent" class="card invoice-container border-0 shadow-sm rounded-4 bg-body overflow-hidden">
+        <div class="card-body p-4 p-md-5">
+            
+            <!-- Header -->
+            <div class="row border-bottom border-secondary-subtle pb-4 mb-4 gy-3 align-items-center">
+                <div class="col-12 col-sm-6 text-center text-sm-start">
+                    <h2 class="fw-bold text-primary mb-0">Gekyume CRM</h2>
+                </div>
+                <div class="col-12 col-sm-6 text-center text-sm-end">
+                    <h3 class="text-uppercase fw-bold text-secondary mb-1" style="letter-spacing: 1px;">INVOICE</h3>
+                    <p class="mb-0 fs-5 text-muted"><strong># {{ "%04d"|format(order.id) }}</strong></p>
                 </div>
             </div>
-            <!-- Customer -->
-            <div class="col-sm-4">
-                <h6 class="text-uppercase text-muted fw-bold mb-2">Bill To:</h6>
-                <div>
-                    <strong>{{ order.client.company or order.client.name }}</strong><br>
-                    Attn: {{ order.client.name }}<br>
-                    {% if order.client.address %}{{ order.client.address }}<br>{% endif %}
-                    {% if order.client.phone %}Phone: {{ order.client.phone }}<br>{% endif %}
-                    Email: {{ order.client.user.email }}
+
+            <!-- invoice body (gy-4 separa las columnas cuando se apilan en móvil) -->
+            <div class="row mb-5 gy-4">
+                <!-- Seller -->
+                <div class="col-12 col-md-4">
+                    <h6 class="text-uppercase text-muted fw-bold mb-3" style="letter-spacing: 0.5px;">From</h6>
+                    <div class="text-secondary small lh-lg">
+                        <strong class="text-body fs-6">Gekyume Solutions</strong><br>
+                        123 Tech Avenue, Suite 400<br>
+                        Bogotá, Colombia<br>
+                        Email: kev@gekyume.com
+                    </div>
+                </div>
+                <!-- Customer -->
+                <div class="col-12 col-md-4">
+                    <h6 class="text-uppercase text-muted fw-bold mb-3" style="letter-spacing: 0.5px;">Bill To</h6>
+                    <div class="text-secondary small lh-lg">
+                        <strong class="text-body fs-6">{{ order.client.company or order.client.name }}</strong><br>
+                        Attn: {{ order.client.name }}<br>
+                        {% if order.client.address %}{{ order.client.address }}<br>{% endif %}
+                        {% if order.client.phone %}Phone: {{ order.client.phone }}<br>{% endif %}
+                        Email: {{ order.client.user.email }}
+                    </div>
+                </div>
+                <!-- Invoice Details (Reemplazado tabla por Flexbox para evitar desbordes) -->
+                <div class="col-12 col-md-4 text-md-end">
+                    <h6 class="text-uppercase text-muted fw-bold mb-3" style="letter-spacing: 0.5px;">Details</h6>
+                    <div class="d-flex flex-column align-items-md-end small">
+                        <div class="d-flex justify-content-between justify-content-md-end mb-2 w-100">
+                            <span class="text-muted pe-3 text-uppercase" style="letter-spacing: 0.5px;">Date Issued:</span>
+                            <span class="fw-bold text-body">{{ order.date_created.strftime('%b %d, %Y') }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between justify-content-md-end align-items-center w-100">
+                            <span class="text-muted pe-3 text-uppercase" style="letter-spacing: 0.5px;">Status:</span>
+                            <span class="badge bg-success text-white rounded-pill px-3 py-2 fw-medium shadow-sm">PAID</span>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <!-- Invoice Details -->
-            <div class="col-sm-4 text-end">
-                <h6 class="text-uppercase text-muted fw-bold mb-2">Invoice Details:</h6>
-                <table class="table table-borderless table-sm mb-0 float-end w-auto">
-                    <tr>
-                        <td class="text-end text-muted pe-3">Date Issued:</td>
-                        <td class="text-end fw-bold">{{ order.date_created.strftime('%Y-%m-%d') }}</td>
-                    </tr>
-                    <tr>
-                        <td class="text-end text-muted pe-3">Payment Status:</td>
-                        <td class="text-end"><span class="badge bg-success px-3 py-2">PAID</span></td>
-                    </tr>
+
+            <!-- table of products -->
+            <div class="table-responsive mb-5">
+                <table class="table table-hover table-borderless align-middle mb-0">
+                    <thead class="bg-body-tertiary text-muted small text-uppercase" style="letter-spacing: 0.5px;">
+                        <tr>
+                            <!-- Removidos los widths fijos -->
+                            <th class="ps-3 py-3 border-bottom-0 rounded-start">Item Description</th>
+                            <th class="text-center py-3 border-bottom-0">Qty</th>
+                            <th class="text-end py-3 border-bottom-0 text-nowrap">Unit Price</th>
+                            <th class="text-end pe-3 py-3 border-bottom-0 rounded-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody class="border-top-0 border-bottom-0">
+                        {% for item in order.order_items %}
+                        <!-- Borde inferior sutil para dividir items -->
+                        <tr class="border-bottom border-secondary-subtle">
+                            <td class="ps-3 py-3 text-secondary fw-semibold">{{ item.product.name }}</td>
+                            <td class="text-center py-3">{{ item.quantity }}</td>
+                            <td class="text-end py-3 text-nowrap text-muted">$ {{ "%.2f"|format(item.price) }}</td>
+                            <td class="text-end pe-3 py-3 text-nowrap fw-bold text-secondary">$ {{ "%.2f"|format(item.price * item.quantity) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
                 </table>
             </div>
-        </div>
 
-        <!-- table of products -->
-        <div class="table-responsive mb-4">
-            <table class="table table-striped table-bordered mb-0">
-                <thead class="table-dark">
-                    <tr>
-                        <th class="py-3">Item Description</th>
-                        <th class="text-center py-3" style="width: 15%;">Qty</th>
-                        <th class="text-end py-3" style="width: 20%;">Unit Price</th>
-                        <th class="text-end py-3" style="width: 20%;">Total</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in order.order_items %}
-                    <tr>
-                        <td class="py-3">{{ item.product.name }}</td>
-                        <td class="text-center py-3">{{ item.quantity }}</td>
-                        <td class="text-end py-3">$ {{ "%.2f"|format(item.price) }}</td>
-                        <td class="text-end py-3">$ {{ "%.2f"|format(item.price * item.quantity) }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-
-        <!-- Totals and Final Notes -->
-        <div class="row justify-content-between align-items-end">
-            <!-- totals -->
-            <div class="col-sm-5 col-md-4 ms-auto">
-                <table class="table table-borderless table-sm mb-0">
-                    <tr class="border-top border-bottom border-2">
-                        <td class="text-end py-3 fs-5"><strong>Total:</strong></td>
-                        <td class="text-end py-3 fs-4 fw-bold text-primary">$ {{ "%.2f"|format(order.total_amount) }}</td>
-                    </tr>
-                </table>
+            <!-- Totals (Reemplazado tabla por una caja limpia) -->
+            <div class="row justify-content-end">
+                <div class="col-12 col-sm-8 col-md-6 col-lg-4">
+                    <div class="bg-body-tertiary rounded-4 p-4 border border-secondary-subtle">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-uppercase text-muted fw-bold" style="letter-spacing: 0.5px;">Total</span>
+                            <span class="fs-3 fw-bold text-success text-nowrap">$ {{ "%.2f"|format(order.total_amount) }}</span>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </div>
 
+        </div>
     </div>
 </div>
 {% endblock %}

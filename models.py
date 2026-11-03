@@ -15,7 +15,7 @@ class User(UserMixin, db.Model):
     created_at = db.Column(db.DateTime, default=db.func.now())
     
     # System settings for the user
-    dark_mode = db.Column(db.Boolean, default=False)
+    dark_mode = db.Column(db.Boolean, default=False, nullable=False)
     default_view = db.Column(db.String(20), default='dashboard')
 
     # Define a method to set the password hash
@@ -72,7 +72,7 @@ class OrderItem(db.Model):
     quantity = db.Column(db.Integer, nullable=False, default=1)
     # price is stored at the time of order to avoid issues with price changes
     price = db.Column(db.Numeric(10, 2), nullable=False)
-    # relationship to product model
+    # relationship to product table
     product = db.relationship('Product', backref='order_items')
 
 

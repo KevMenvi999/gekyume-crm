@@ -60,8 +60,26 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // 2. SYNC SETTINGS PREFERENCES WITH LOCALSTORAGE
+    const preferencesForm = document.getElementById('preferencesForm');
+    if (preferencesForm) {
+        preferencesForm.addEventListener('submit', function () {
+            // find the select element for dark mode within the form
+            const themeSelect = this.querySelector('select[name="dark_mode"]');
+            
+            if (themeSelect) {
+                // The value '1' is Dark Mode, '0' is Light Mode
+                const selectedValue = themeSelect.value;
+                const themeName = (selectedValue === '1') ? 'dark' : 'light';
+                
+                // save the selected theme to localStorage and update the document's data-bs-theme attribute
+                localStorage.setItem('theme', themeName);
+                document.documentElement.setAttribute('data-bs-theme', themeName);
+            }
+        });
+    }
 
-    // 2. TABLE AND CARDS SEARCH FUNCTIONALITY
+    // 3. TABLE AND CARDS SEARCH FUNCTIONALITY
 
     function filterData(inputId, itemsSelector) {
         const searchInput = document.getElementById(inputId);
@@ -94,7 +112,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 
-    // 3. COPY CREDENTIALS TO CLIPBOARD (MODALS)
+    // 4. COPY CREDENTIALS TO CLIPBOARD (MODALS)
 
     document.addEventListener('click', function (event) {
         // Check if the clicked element is a copy button or inside a copy button
@@ -124,12 +142,12 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 
-    // 4. TOOLTIP INITIALIZATION BOOTSTRAP
+    // 5. TOOLTIP INITIALIZATION BOOTSTRAP
     const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
     const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
 
 
-    // 5. PASSWORD TOGGLE FUNCTIONALITY
+    // 6. PASSWORD TOGGLE FUNCTIONALITY
     const togglePasswordBtns = document.querySelectorAll('.toggle-password-btn');
 
     togglePasswordBtns.forEach(button => {
@@ -157,5 +175,44 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     });
+
+
+// 7. PDF GENERATION (INVOICE)
+    const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+    
+    if (downloadPdfBtn) {
+        downloadPdfBtn.addEventListener('click', function() {
+            const invoiceElement = document.getElementById('invoiceContent');
+            const originalBtnHTML = downloadPdfBtn.innerHTML;
+            
+            downloadPdfBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i> Generating...';
+            downloadPdfBtn.disabled = true;
+
+            // Generate the PDF using html2pdf
+            html2pdf().set({
+                margin: 0.4,
+                filename: 'Gekyume_Invoice.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { 
+                    scale: 2, 
+                    useCORS: true,
+                    // Set the theme to light for the PDF generation to ensure consistent appearance
+                    onclone: function(clonedDoc) {
+                        clonedDoc.documentElement.setAttribute('data-bs-theme', 'light');
+                    }
+                },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            }).from(invoiceElement).save().then(() => {
+                
+                downloadPdfBtn.innerHTML = originalBtnHTML;
+                downloadPdfBtn.disabled = false;
+                
+            }).catch(err => {
+                console.error("PDF Error: ", err);
+                downloadPdfBtn.innerHTML = originalBtnHTML;
+                downloadPdfBtn.disabled = false;
+            });
+        });
+    }
 
 });
