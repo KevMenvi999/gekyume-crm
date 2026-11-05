@@ -390,3 +390,25 @@
 .line-height-1-6 {
     line-height: 1.6;
 }
+
+/* Additional utility classes for the movements page */
+.max-w-500 {
+    max-width: 500px;
+}
+
+.max-w-120 {
+    max-width: 120px;
+}
+
+.max-w-150 {
+    max-width: 150px;
+}
+
+.letter-spacing-half {
+    letter-spacing: 0.5px;
+}
+
+.badge-status-sm {
+    font-size: 0.8rem;
+    min-width: 80px;
+}
