@@ -399,6 +399,7 @@ def create_app():
 
             # modify the client attributes based on the form data
             client.name = request.form.get('edit_name')
+            client.user.username = client.name  # Update the username in the User model
             client.company = request.form.get('edit_company')
             client.phone = request.form.get('edit_phone')
             client.address = request.form.get('edit_address')
@@ -493,6 +494,7 @@ def create_app():
 
                     # update the current user's full name
                     current_user.username = fullname            
+                    current_user.client.name = fullname  # Update the name field in the User model for clients
 
 
                 # commit the changes to the database

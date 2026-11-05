@@ -334,3 +334,17 @@
     border-style: solid;
     border-width: 1px 1px 0px 1px; 
 }
+
+/* Additional utility classes for the client     page */
+.max-w-500 {
+    max-width: 500px;
+}
+
+.icon-btn-36 {
+    width: 36px;
+    height: 36px;
+}
+
+.letter-spacing-1 {
+    letter-spacing: 0.5px;
+}
