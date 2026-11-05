@@ -10,16 +10,16 @@
             <!-- Header -->
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
                 <div>
-                    <h1 class="h3 mb-0">
+                    <h1 class="h3 mb-0 fw-bold">
                         {% if current_user.role == 'admin' %}
                         Manage All Orders
                         {% else %}
                         My Purchase History
                         {% endif %}
                     </h1>
-                    <p class="text-muted small mb-0">
+                    <p class="text-muted small mb-0 mt-1">
                         {% if current_user.role == 'admin' %}
-                        Review and update all customer transactions in the system.
+                        Review and update all customer transactions.
                         {% else %}
                         View the status and details of your past purchases.
                         {% endif %}
@@ -27,11 +27,17 @@
                 </div>
 
                 <!-- Order search input-->
-                <div class="d-flex w-100 justify-content-md-end" style="max-width: 500px;">
-                    <div class="input-group shadow-sm compact-search w-100">
-                        <input type="search" id="searchInput" class="form-control"
+                <div class="d-flex w-100 justify-content-md-end max-w-500">
+                    <div
+                        class="input-group shadow-sm rounded-pill overflow-hidden border border-secondary-subtle bg-body">
+                        <span class="input-group-text bg-transparent border-0 text-muted ps-4">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="search" id="searchInput" class="form-control border-0 bg-transparent shadow-none"
                             placeholder="{% if current_user.role == 'admin' %}Search by ID, client, status...{% else %}Search by ID, date, status...{% endif %}">
-                        <a href="{{ url_for('orders') }}" class="btn btn-outline-secondary">
+                        <!-- Clear button integrated into the pill -->
+                        <a href="{{ url_for('orders') }}"
+                            class="btn btn-outline-secondary border-0 d-flex align-items-center px-4 fw-medium">
                             Clear
                         </a>
                     </div>
@@ -40,117 +46,125 @@
 
             {% if orders %}
             <!-- Table Container -->
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table align-middle table-hover">
-                            <thead>
-                                <tr>
-                                    <th class="ps-2 ps-md-4" style="width: 1%; white-space: nowrap;">
-                                        <span class="d-none d-md-inline">ORDER </span>ID
-                                    </th>
-                                    <th>CLIENT</th>
-                                    <th class="d-none d-md-table-cell">DATE</th>
-                                    <th class="text-center">STATUS</th>
-                                    <th class="d-none d-md-table-cell text-end pe-4">TOTAL</th>
-                                    <th class="text-end pe-2 pe-md-4"><span class="d-none d-md-inline">ACTIONS</span>
-                                    </th>
-                                </tr>
-                            </thead>
+            <div class="card shadow-sm border-0 rounded-4 overflow-hidden mt-2">
+                <div class="table-responsive">
+                    <table class="table table-hover table-borderless align-middle mb-0">
+                        <!-- Table header -->
+                        <thead class="bg-body-tertiary text-muted small text-uppercase letter-spacing-half">
+                            <tr>
+                                <th class="ps-2 ps-md-4 py-3 border-bottom-0 col-order-id">
+                                    <span class="d-none d-md-inline">ORDER </span>ID
+                                </th>
+                                <th class="py-3 px-1 border-bottom-0">CLIENT</th>
+                                <th class="d-none d-md-table-cell py-3 border-bottom-0">DATE</th>
+                                <th class="text-center py-3 px-1 border-bottom-0">STATUS</th>
+                                <th class="d-none d-md-table-cell text-end pe-4 py-3 border-bottom-0">TOTAL</th>
+                                <th class="text-end pe-2 pe-md-4 py-3 border-bottom-0">
+                                    <span class="d-none d-md-inline">ACTIONS</span>
+                                </th>
+                            </tr>
+                        </thead>
 
-                            <tbody id="tableBody">
-                                {% for order in orders %}
-                                <tr>
-                                    <!-- order ID -->
-                                    <td class="fw-bold ps-2 ps-md-4 text-secondary">#{{ order.id }}</td>
+                        <tbody id="tableBody" class="border-top-0">
+                            {% for order in orders %}
+                            <tr>
+                                <!-- Order ID -->
+                                <td class="fw-bold ps-2 ps-md-4 text-secondary py-3">#{{ order.id }}</td>
 
-                                    <!-- Client Name -->
-                                    <td class="text-truncate text-nowrap" style="max-width: 250px;"
+                                <!-- Client Name -->
+                                <td class="py-3 px-1">
+                                    <span class="fw-semibold text-truncate text-nowrap d-inline-block max-w-150"
                                         title="{{ order.client.name }}">
                                         {{ order.client.name }}
-                                    </td>
+                                    </span>
+                                </td>
 
-                                    <!-- date hidden on mobile -->
-                                    <td class="d-none d-md-table-cell text-muted small">{{
-                                        order.date_created.strftime('%Y-%m-%d') }}</td>
+                                <!-- Date hidden on mobile -->
+                                <td class="d-none d-md-table-cell text-muted small py-3">
+                                    {{ order.date_created.strftime('%b %d, %Y') }}
+                                </td>
 
-                                    <!-- status with responsive design -->
-                                    <td class="text-center">
-                                        <!-- desk view for status order -->
-                                        <div class="d-none d-md-block">
-                                            {% if order.status == 'Pending' %}
-                                            <span
-                                                class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill status-badge">Pending</span>
-                                            {% elif order.status == 'Processing' %}
-                                            <span
-                                                class="badge bg-info-subtle text-info border border-info-subtle rounded-pill status-badge">Processing</span>
-                                            {% elif order.status == 'Completed' %}
-                                            <span
-                                                class="badge bg-success-subtle text-success border border-success-subtle rounded-pill status-badge">Completed</span>
-                                            {% else %}
-                                            <span
-                                                class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill status-badge">Cancelled</span>
-                                            {% endif %}
-                                        </div>
+                                <!-- Status with responsive design -->
+                                <td class="text-center py-3 px-1">
+                                    <!-- Desktop view for status order -->
+                                    <div class="d-none d-md-block">
+                                        {% if order.status == 'Pending' %}
+                                        <span
+                                            class="badge bg-warning text-dark rounded-pill py-2 border-0 fw-medium shadow-sm badge-status-md">Pending</span>
+                                        {% elif order.status == 'Processing' %}
+                                        <span
+                                            class="badge bg-info text-dark rounded-pill py-2 border-0 fw-medium shadow-sm badge-status-md">Processing</span>
+                                        {% elif order.status == 'Completed' %}
+                                        <span
+                                            class="badge bg-success text-white rounded-pill py-2 border-0 fw-medium shadow-sm badge-status-md">Completed</span>
+                                        {% else %}
+                                        <span
+                                            class="badge bg-danger text-white rounded-pill py-2 border-0 fw-medium shadow-sm badge-status-md">Cancelled</span>
+                                        {% endif %}
+                                    </div>
 
-                                        <!-- mobile view for status order -->
-                                        <div class="d-block d-md-none">
-                                            {% if order.status == 'Pending' %}
-                                            <i class="bi bi-clock-fill text-warning fs-5"></i>
-                                            {% elif order.status == 'Processing' %}
-                                            <i class="bi bi-arrow-repeat text-info fs-5"></i>
-                                            {% elif order.status == 'Completed' %}
-                                            <i class="bi bi-check-circle-fill text-success fs-5"></i>
-                                            {% else %}
-                                            <i class="bi bi-x-circle-fill text-danger fs-5"></i>
-                                            {% endif %}
-                                        </div>
-                                    </td>
+                                    <!-- Mobile view for status order -->
+                                    <div class="d-block d-md-none">
+                                        {% if order.status == 'Pending' %}
+                                        <i class="bi bi-clock-fill text-warning fs-5"></i>
+                                        {% elif order.status == 'Processing' %}
+                                        <i class="bi bi-arrow-repeat text-info fs-5"></i>
+                                        {% elif order.status == 'Completed' %}
+                                        <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                                        {% else %}
+                                        <i class="bi bi-x-circle-fill text-danger fs-5"></i>
+                                        {% endif %}
+                                    </div>
+                                </td>
 
-                                    <!-- total amount hidden on mobile -->
-                                    <td class="d-none d-md-table-cell fw-bold text-success text-end pe-4">
-                                        $ {{ "%.2f"|format(order.total_amount) }}
-                                    </td>
+                                <!-- Total amount hidden on mobile -->
+                                <td class="d-none d-md-table-cell fw-bold text-success text-end pe-4 py-3">
+                                    $ {{ "%.2f"|format(order.total_amount) }}
+                                </td>
 
-                                    <!-- actions -->
-                                    <td class="text-end pe-2 pe-md-4">
-                                        <button class="btn btn-outline-primary btn-sm px-2" data-bs-toggle="modal"
-                                            data-bs-target="#orderDetailsModal-{{ order.id }}">
-                                            <i class="bi bi-eye"></i>
-                                            <span class="d-none d-md-inline ms-1">Details</span>
-                                        </button>
-                                    </td>
-                                </tr>
-                                {% else %}
-                                <tr>
-                                    <td colspan="6" class="text-center py-4 text-muted">No orders found.</td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
+                                <!-- Actions -->
+                                <td class="text-end pe-2 pe-md-4 py-3">
+                                    <button
+                                        class="btn btn-outline-primary btn-sm rounded-pill px-2 px-md-3 shadow-sm border-1"
+                                        data-bs-toggle="modal" data-bs-target="#orderDetailsModal-{{ order.id }}">
+                                        <i class="bi bi-eye"></i>
+                                        <span class="d-none d-md-inline ms-1 fw-medium">Details</span>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <i class="bi bi-inbox fs-2 mb-2 d-block"></i>
+                                    No orders found.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
             </div>
-
-            {% else %}
-            <!-- empty state -->
-            <div class="card border-0 shadow-sm py-5 text-center">
-                <div class="card-body text-muted">
-                    <i class="bi bi-inbox display-5 d-block mb-3 opacity-50"></i>
-                    <h5 class="fw-normal">No orders found</h5>
-                    <p class="small mb-0">
-                        {% if current_user.role == 'admin' %}
-                        There are no customer orders registered in the system yet.
-                        {% else %}
-                        You haven't placed any orders yet. Visit the products catalog to make your first purchase!
-                        {% endif %}
-                    </p>
-                </div>
-            </div>
-            {% endif %}
-
         </div>
+
+        {% else %}
+        <!-- Empty state -->
+        <div class="card border-0 shadow-sm py-5 text-center">
+            <div class="card-body text-muted">
+                <i class="bi bi-inbox display-5 d-block mb-3 opacity-50"></i>
+                <h5 class="fw-normal">No orders found</h5>
+                <p class="small mb-0">
+                    {% if current_user.role == 'admin' %}
+                    There are no customer orders registered in the system yet.
+                    {% else %}
+                    You haven't placed any orders yet. Visit the products catalog to make your first purchase!
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        {% endif %}
+
     </div>
+</div>
 </div>
 
 <!-- Modal for each order -->
@@ -169,7 +183,7 @@
 
             <div class="modal-body px-4 py-3">
                 <!-- Order Summary -->
-                <!-- ticket view -->
+                <!-- Ticket view -->
                 <div class="bg-body-tertiary rounded p-4 mb-4 border">
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-muted small">Client</span>
@@ -204,87 +218,130 @@
                 </div>
 
                 {% if current_user.role == 'admin' %}
-                <!-- action controls (Update Status) -->
-                <div class="d-flex align-items-center mb-3">
-                    <h6 class="fw-bold mb-0">Update Status</h6>
-                    <!-- tooltip icon -->
-                    <i class="bi bi-info-circle-fill text-warning fs-5 ms-2" data-bs-toggle="tooltip"
-                        title="Change the status to Completed or Cancelled is a permanent action."></i>
+                <!-- Admin view -->
+                <div class="d-flex align-items-center mb-2">
+                    <h6 class="fw-bold mb-0">Order Status Control</h6>
                 </div>
-                <form class="form-status mb-3" action="{{ url_for('update_order_status', id=order.id) }}" method="POST"
-                    onsubmit="return confirm('¿Are you sure you want to change the status of this order?');">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <div class="d-flex gap-2">
-                        <select name="status" class="form-select" {% if order.status in ['Completed', 'Cancelled' ] %}
-                            disabled {% endif %}>
-                            <option value="Pending" {% if order.status=='Pending' %}selected{% endif %}>Pending</option>
-                            <option value="Processing" {% if order.status=='Processing' %}selected{% endif %}>Processing
-                            </option>
-                            <option value="Completed" {% if order.status=='Completed' %}selected {% endif %}>Completed
-                            </option>
-                            <option value="Cancelled" {% if order.status=='Cancelled' %}selected{% endif %}>Cancelled
-                            </option>
-                        </select>
-                        <span title="Confirm update status button" class="d-inline-block">
-                            <button type="submit"
-                                class="{% if order.status in ['Completed', 'Cancelled' ] %} btn btn-secondary px-4 {% else %} btn btn-success px-4 {% endif %}"
-                                title="Save Status" {% if order.status in ['Completed', 'Cancelled' ] %} disabled {%
-                                endif %}>
-                                <i class="bi bi-check-lg"></i>
-                            </button>
+
+                <div class="p-3 bg-body-tertiary rounded border mb-3">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="text-muted small">Current Status:</span>
+                        <span class="badge 
+                                {% if order.status == 'Pending' %}bg-warning-subtle text-warning border border-warning-subtle
+                                {% elif order.status == 'Processing' %}bg-info-subtle text-info border border-info-subtle
+                                {% elif order.status == 'Completed' %}bg-success-subtle text-success border border-success-subtle
+                                {% elif order.status == 'Cancelled' %}bg-danger-subtle text-danger border border-danger-subtle
+                                {% endif %} px-2 py-1">
+                            {{ order.status }}
                         </span>
                     </div>
-                </form>
+
+                    <!-- If order is not completed or cancelled, show the dropdown -->
+                    {% if order.status not in ['Completed', 'Cancelled'] %}
+                    <div class="dropdown mt-2">
+                        <button
+                            class="btn btn-outline-secondary dropdown-toggle w-100 d-flex justify-content-between align-items-center py-2"
+                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span><i class="bi bi-tag me-2"></i>{{ order.status }}</span>
+                        </button>
+
+                        <ul class="dropdown-menu shadow w-100">
+                            {% for st in ['Pending', 'Processing', 'Completed', 'Cancelled'] %}
+                            <li>
+                                <form action="{{ url_for('update_order_status', id=order.id) }}" method="POST"
+                                    class="m-0" {% if st in ['Completed', 'Cancelled' ] %}
+                                    onsubmit="return confirm('¿Are you sure you want to change this order status to {{ st }}? This action is permanent.');"
+                                    {% endif %}>
+
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="hidden" name="status" value="{{ st }}">
+
+                                    <button type="submit"
+                                        class="dropdown-item small d-flex align-items-center justify-content-between py-2 {% if order.status == st %}active{% endif %}">
+                                        {{ st }}
+                                        {% if order.status == st %}<i class="bi bi-check2 ms-2"></i>{% endif %}
+                                    </button>
+                                </form>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div class="form-text text-muted small mt-2">
+                        <i class="bi bi-info-circle me-1"></i> Changing status to <strong>Completed</strong> or
+                        <strong>Cancelled</strong> is permanent.
+                    </div>
+
+                    <!-- If order is closed then hide the dropdown and show only the lock message -->
+                    {% else %}
+                    <div class="form-text text-warning small mt-2">
+                        <i class="bi bi-lock-fill me-1"></i> This order is in <strong>{{ order.status }}</strong>
+                        status and can no longer be modified.
+                    </div>
+                    {% endif %}
+                </div>
+
                 {% else %}
-                <div class="d-flex align-items-center mb-3">
-                    <h6 class="fw-bold mb-0">Cancel Order</h6>
-                    <!-- tooltip icon -->
-                    <i class="bi bi-info-circle-fill text-warning fs-5 ms-2" data-bs-toggle="tooltip"
-                        title="You can only cancel an order if it is in the 'Pending' status."></i>
+
+                <div class="p-3 bg-body-tertiary rounded border mb-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <span class="text-muted small">Current Status:</span>
+                        <span
+                            class="badge 
+                            {% if order.status == 'Pending' %}bg-warning-subtle text-warning border border-warning-subtle
+                            {% elif order.status == 'Processing' %}bg-info-subtle text-info border border-info-subtle
+                            {% elif order.status == 'Completed' %}bg-success-subtle text-success border border-success-subtle
+                            {% else %}bg-secondary-subtle text-secondary border border-secondary-subtle{% endif %} px-2 py-1">
+                            {{ order.status }}
+                        </span>
+                    </div>
+
+                    {% if order.status != 'Pending' %}
+                    <div class="form-text text-warning small mt-2">
+                        <i class="bi bi-lock-fill me-1"></i> This order is now in <strong>{{ order.status }}</strong>
+                        status and can no longer be modified.
+                    </div>
+                    {% else %}
+                    <div class="form-text text-muted small mt-2">
+                        <i class="bi bi-info-circle me-1"></i> You can cancel this order since it is still pending
+                        fulfillment.
+                    </div>
+                    {% endif %}
                 </div>
                 {% endif %}
             </div>
 
-            <div class="modal-footer border-top-0 d-flex justify-content-between px-4 pb-4">
-                <!--invoice button is only available when an order is completed-->
-                <span
-                    title="{% if order.status != 'Completed' %}Only active when an order is completed{% else %}View Invoice{% endif %}"
-                    class="d-inline-block">
+            <div class="modal-footer border-top-0 d-flex flex-column flex-md-row justify-content-md-between align-items-stretch align-items-md-center px-4 pb-4 gap-2">
+                
+                <!-- Invoice Button -->
+                <a href="{{ url_for('view_invoice', id=order.id) }}"
+                    class="btn {% if order.status != 'Completed' %}btn-outline-secondary disabled{% else %}btn-primary{% endif %}" 
+                    {% if order.status !='Completed' %} tabindex="-1" aria-disabled="true" {% endif %}
+                    title="{% if order.status != 'Completed' %}Only active when an order is completed{% else %}View Invoice{% endif %}">
+                    <i class="bi bi-file-earmark-text me-2"></i> Invoice
+                </a>
 
-                    <a href="{{ url_for('view_invoice', id=order.id) }}"
-                        class="btn btn-outline-secondary {% if order.status != 'Completed' %} disabled {% endif %}" {%
-                        if order.status !='Completed' %} tabindex="-1" aria-disabled="true" {% endif %}>
-                        <i class="bi bi-file-earmark-text me-2"></i> Invoice
-                    </a>
-                </span>
-                <div class="d-flex align-items-center gap-2">
-                    <!-- button to cancel a order if it is pending -->
-                    {% if current_user.role != 'admin' %}
-                    <span
-                        title="{% if order.status != 'Pending' %}Only active when an order is pending{% else %}Cancel Order{% endif %}"
-                        class="d-inline-block">
-                        <form action="{{ url_for('cancel_order', id=order.id) }}" method="POST"
-                            onsubmit="return confirm('¿Are you sure you want to cancel this order? This action cannot be undone.');">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit"
-                                class="btn btn-outline-danger {% if order.status != 'Pending' %} disabled {% endif %}"
-                                {% if order.status !='Pending' %} tabindex="-1" aria-disabled="true" {% endif %}>
-                                <i class="bi bi-x-circle me-2"></i> Cancel order
-                            </button>
-                        </form>
-                    </span>
+                <!-- Right container: Cancel and Close -->
+                <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2">
+                    
+                    {% if current_user.role != 'admin' and order.status == 'Pending' %}
+                    <form action="{{ url_for('cancel_order', id=order.id) }}" method="POST" class="m-0 d-flex"
+                        onsubmit="return confirm('¿Are you sure you want to cancel this order? This action cannot be undone.');"
+                        title="{% if order.status != 'Pending' %}Only active when an order is pending{% else %}Cancel Order{% endif %}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-danger flex-fill text-nowrap" {% if order.status !='Pending' %} tabindex="-1" aria-disabled="true" {% endif %}>
+                            <i class="bi bi-x-circle me-2"></i> Cancel order
+                        </button>
+                    </form>
                     {% endif %}
-                    <span title="Close Modal" class="d-inline-block">
-                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
-                    </span>
+                    
+                    <button type="button" class="btn btn-secondary px-md-4" data-bs-dismiss="modal" title="Close Modal">Close</button>
                 </div>
+                
             </div>
-
-
         </div>
     </div>
 </div>
-
 {% endfor %}
 
 {% endblock %}

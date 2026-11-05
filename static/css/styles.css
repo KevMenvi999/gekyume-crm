@@ -412,3 +412,14 @@
     font-size: 0.8rem;
     min-width: 80px;
 }
+
+/* Additional utility classes for the orders page */
+.col-order-id {
+    width: 1%;
+    white-space: nowrap;
+}
+
+.badge-status-md {
+    font-size: 0.8rem;
+    min-width: 100px;
+}
