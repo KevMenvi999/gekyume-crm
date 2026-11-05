@@ -348,3 +348,13 @@
 .letter-spacing-1 {
     letter-spacing: 0.5px;
 }
+
+/* Additional utility classes for the dashboard page */
+.max-w-120 {
+    max-width: 120px;
+}
+
+.badge-status {
+    font-size: 0.75rem;
+    min-width: 100px;
+}
