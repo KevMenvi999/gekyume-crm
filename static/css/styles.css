@@ -423,3 +423,13 @@
     font-size: 0.8rem;
     min-width: 100px;
 }
+
+/* Additional utility classes for the products page */
+.icon-size-36 {
+    width: 36px;
+    height: 36px;
+}
+
+.input-qty-width {
+    width: 80px;
+}
