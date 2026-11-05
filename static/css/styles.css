@@ -311,3 +311,26 @@
 .max-w-950 {
     max-width: 950px;
 }
+
+
+/* Account Settings Tabs */
+#settingsTabs .nav-link {
+    color: var(--bs-secondary);
+    border: 1px solid transparent;
+    border-bottom: none;
+    transition: all 0.2s ease-in-out;
+}
+
+#settingsTabs .nav-link:hover:not(.active) {
+    border-color: transparent transparent var(--bs-secondary) transparent;
+    border-bottom: 1px solid var(--bs-secondary); 
+    color: var(--bs-body-color);
+}
+
+#settingsTabs .nav-link.active {
+    color: var(--bs-primary) !important;
+    background-color: transparent !important; 
+    border-color: var(--bs-primary) var(--bs-primary) transparent var(--bs-primary) !important;
+    border-style: solid;
+    border-width: 1px 1px 0px 1px; 
+}

@@ -512,7 +512,7 @@ def create_app():
 
         # get method to retrieve the current user's profile information
         client_profile = Client.query.filter_by(user_id=current_user.id).first()
-        return render_template("profile.html", title="Profile", client_profile=client_profile)
+        return render_template("settings.html", active_tab='profile', title="Profile", client_profile=client_profile)
 
 
     # settings route
@@ -592,7 +592,8 @@ def create_app():
                         print(e)
                         return redirect(url_for('settings'))    
         
-        return render_template("settings.html", title="Settings")
+        client_profile = Client.query.filter_by(user_id=current_user.id).first()
+        return render_template("settings.html", active_tab='settings', title="Settings", client_profile=client_profile)
 
 
 
@@ -885,6 +886,14 @@ def create_app():
     @app.route('/orders')
     @login_required
     def orders():
+        
+        product_id = request.args.get('product_id')
+        
+        if product_id:
+            # If a product_id is provided, filter the orders by that product
+            orders_list = Order.query.join(OrderItem).filter(OrderItem.product_id == product_id).order_by(Order.date_created.desc()).all()
+            return render_template("orders.html", title="Orders for Product", orders=orders_list)
+        
         if current_user.role == 'admin':
             # If the user is an admin, fetch all orders
             all_orders = Order.query.order_by(Order.date_created.desc()).all()
@@ -893,7 +902,6 @@ def create_app():
             # The client can only see their own orders
             client_orders = Order.query.filter_by(client_id=current_user.client.id).order_by(Order.date_created.desc()).all() if current_user.client else []
             return render_template("orders.html", title="My Orders", orders=client_orders)
-
 
     @app.route('/orders/<int:id>/update_status', methods=['POST'])
     @login_required
@@ -996,7 +1004,6 @@ def create_app():
             app.logger.error(f'Error viewing invoice: {e}')
             flash('An error occurred while viewing the invoice. Please try again.', 'danger')
             return redirect(url_for('orders'))
-
 
 
     @app.route('/movements')

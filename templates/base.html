@@ -63,20 +63,9 @@
         </ul>
 
         <hr class="my-2 mb-3 mx-2">
-        <!-- User profile button -->
-        <div class="d-flex p-1 align-items-center me-md-auto">
-            <a href="{{ url_for('profile') }}" class="d-flex align-items-center text-decoration-none text-reset">
-                <span id="profile-sidebar"
-                    class="btn btn-outline-secondary d-flex ms-2 align-items-center justify-content-center"
-                    style="width: 40px; height: 40px;">
-                    <i class="bi bi-person-circle"></i>
-                </span>
-                <span class="nav-text ms-2">My Profile</span>
-            </a>
-        </div>
         <!-- Settings button -->
         <div class="d-flex p-1 align-items-center me-md-auto">
-            <a href="{{ url_for('settings') }}" class="d-flex align-items-center text-decoration-none text-reset">
+            <a href="{{ url_for('profile') }}" class="d-flex align-items-center text-decoration-none text-reset">
                 <span id="settings-sidebar"
                     class="btn btn-outline-secondary d-flex ms-2 align-items-center justify-content-center"
                     style="width: 40px; height: 40px;">
@@ -147,11 +136,11 @@
 
                                 <li class="dropdown-item d-flex align-items-center gap-2">
                                     <i class="bi-person-circle"></i>
-                                    <a class="dropdown-item" href="/profile">My Profile</a>
+                                    <a class="dropdown-item" href="{{url_for('profile')}}">My Profile</a>
                                 </li>
                                 <li class="dropdown-item d-flex align-items-center gap-2">
                                     <i class="bi-gear"></i>
-                                    <a class="dropdown-item" href="/settings">Settings</a>
+                                    <a class="dropdown-item" href="{{url_for('profile')}}">Settings</a>
                                 </li>
                                 <li>
                                     <hr class="dropdown-divider">
@@ -162,7 +151,7 @@
 
                                     <i class="bi bi-door-closed"></i>
                                     <!-- the link now inherits the white color and doesn't generate a second background -->
-                                    <a class="dropdown-item text-white p-0 bg-transparent" href="/logout">Sign out</a>
+                                    <a class="dropdown-item text-white p-0 bg-transparent" href="{{url_for('logout')}}">Sign out</a>
                                 </li>
                             </ul>
                         </div>
@@ -235,15 +224,11 @@
             </ul>
 
             <div class="border-top pt-3 d-flex flex-column gap-2">
-                <a href="/profile"
+                <a href="{{ url_for('profile') }}"
                     class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2">
-                    <i class="bi bi-person-circle"></i> My Profile
+                    <i class="bi bi-gear"></i> Account Settings
                 </a>
-                <a href="/settings"
-                    class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2">
-                    <i class="bi bi-gear"></i> Settings
-                </a>
-                <a href="/logout" class="btn btn-danger w-100 d-flex align-items-center justify-content-center gap-2">
+                <a href="{{ url_for('logout') }}" class="btn btn-danger w-100 d-flex align-items-center justify-content-center gap-2">
                     <i class="bi bi-door-closed"></i> Sign out
                 </a>
             </div>
