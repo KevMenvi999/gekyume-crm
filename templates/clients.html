@@ -29,8 +29,8 @@
                 </div>
 
                 <!-- Add Client button -->
-                <button type="button" class="btn btn-primary text-nowrap rounded-pill px-4 py-2 shadow-sm fw-medium" data-bs-toggle="modal"
-                    data-bs-target="#addClientModal">
+                <button type="button" class="btn btn-primary text-nowrap rounded-pill px-4 py-2 shadow-sm fw-medium"
+                    data-bs-toggle="modal" data-bs-target="#addClientModal">
                     <i class="bi bi-plus-circle me-1"></i> Add Client
                 </button>
 
@@ -59,12 +59,10 @@
                                 </span>
 
                                 <div class="lh-sm min-w-0 pe-2">
-                                    <h5 class="card-title fw-bold mb-1 text-truncate"
-                                        title="{{ client.name }}">
+                                    <h5 class="card-title fw-bold mb-1 text-truncate" title="{{ client.name }}">
                                         {{ client.name }}
                                     </h5>
-                                    <div class="text-muted small text-truncate"
-                                        title="{{ client.company }}">
+                                    <div class="text-muted small text-truncate" title="{{ client.company }}">
                                         <i class="bi bi-building me-1 opacity-50"></i>{{ client.company or '—' }}
                                     </div>
                                 </div>
@@ -72,7 +70,8 @@
 
                             <!-- Right side: Action Menu -->
                             <div class="dropdown flex-shrink-0">
-                                <button class="btn btn-outline-secondary border-0 rounded-circle p-2 d-flex align-items-center justify-content-center shadow-none icon-btn-36"
+                                <button
+                                    class="btn btn-outline-secondary border-0 rounded-circle p-2 d-flex align-items-center justify-content-center shadow-none icon-btn-36"
                                     type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                     <i class="bi bi-three-dots-vertical"></i>
                                 </button>
@@ -162,40 +161,49 @@
 
                 <div class="modal-body p-4">
                     <div class="mb-4">
-                        <label for="client_name" class="form-label small text-muted fw-medium text-uppercase letter-spacing-1">Full Name *</label>
-                        <input type="text" class="form-control bg-body-tertiary border-0 rounded-3 py-2" id="client_name" name="fullname" required
-                            placeholder="e.g. John Doe">
+                        <label for="client_name"
+                            class="form-label small text-muted fw-medium text-uppercase letter-spacing-1">Full Name
+                            *</label>
+                        <input type="text" class="form-control bg-body-tertiary border-0 rounded-3 py-2"
+                            id="client_name" name="fullname" required placeholder="e.g. John Doe">
                     </div>
 
                     <div class="mb-4">
-                        <label for="client_email" class="form-label small text-muted fw-medium text-uppercase letter-spacing-1">Email *</label>
-                        <input type="email" class="form-control bg-body-tertiary border-0 rounded-3 py-2" id="client_email" name="email" required
-                            placeholder="e.g. john.doe@example.com">
+                        <label for="client_email"
+                            class="form-label small text-muted fw-medium text-uppercase letter-spacing-1">Email
+                            *</label>
+                        <input type="email" class="form-control bg-body-tertiary border-0 rounded-3 py-2"
+                            id="client_email" name="email" required placeholder="e.g. john.doe@example.com">
                     </div>
 
                     <div class="mb-4">
-                        <label for="client_company" class="form-label small text-muted fw-medium text-uppercase letter-spacing-1">Company</label>
-                        <input type="text" class="form-control bg-body-tertiary border-0 rounded-3 py-2" id="client_company" name="company"
-                            placeholder="e.g. Acme Inc.">
+                        <label for="client_company"
+                            class="form-label small text-muted fw-medium text-uppercase letter-spacing-1">Company</label>
+                        <input type="text" class="form-control bg-body-tertiary border-0 rounded-3 py-2"
+                            id="client_company" name="company" placeholder="e.g. Acme Inc.">
                     </div>
 
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label for="client_phone" class="form-label small text-muted fw-medium text-uppercase letter-spacing-1">Phone</label>
-                            <input type="text" class="form-control bg-body-tertiary border-0 rounded-3 py-2" id="client_phone" name="phone"
-                                placeholder="e.g. +57 123 456">
+                            <label for="client_phone"
+                                class="form-label small text-muted fw-medium text-uppercase letter-spacing-1">Phone</label>
+                            <input type="text" class="form-control bg-body-tertiary border-0 rounded-3 py-2"
+                                id="client_phone" name="phone" placeholder="e.g. +57 123 456">
                         </div>
                         <div class="col-md-6">
-                            <label for="client_address" class="form-label small text-muted fw-medium text-uppercase letter-spacing-1">Address</label>
-                            <input type="text" class="form-control bg-body-tertiary border-0 rounded-3 py-2" id="client_address" name="address"
-                                placeholder="e.g. 123 Main St">
+                            <label for="client_address"
+                                class="form-label small text-muted fw-medium text-uppercase letter-spacing-1">Address</label>
+                            <input type="text" class="form-control bg-body-tertiary border-0 rounded-3 py-2"
+                                id="client_address" name="address" placeholder="e.g. 123 Main St">
                         </div>
                     </div>
                 </div>
 
                 <div class="modal-footer bg-body-tertiary border-top-0 pt-0 pb-4 px-4">
-                    <button type="button" class="btn btn-secondary px-4 border-0 mt-4" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary text-white px-4 fw-medium shadow-sm mt-4">Save Client</button>
+                    <button type="button" class="btn btn-secondary px-4 border-0 mt-4"
+                        data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary text-white px-4 fw-medium shadow-sm mt-4">Save
+                        Client</button>
                 </div>
             </form>
         </div>
@@ -232,28 +240,39 @@
 
                     <!-- Body form -->
                     <div class="row g-3 mb-3">
+                        <!-- Email ocupando toda la fila (col-12) -->
+                        <div class="col-12">
+                            <label for="edit_email-{{ client.id }}"
+                                class="form-label small text-muted fw-medium text-uppercase letter-spacing-1">Email</label>
+                            <input class="form-control bg-body-tertiary border-0 rounded-3 py-2" type="email"
+                                id="edit_email-{{ client.id }}" name="edit_email" value="{{client.user.email}}"
+                                required>
+                        </div>
+
+                        <!-- El resto de los campos divididos en dos columnas (col-md-6) -->
                         <div class="col-md-6">
-                            <label for="edit_name-{{ client.id }}" class="form-label small text-muted fw-medium text-uppercase letter-spacing-1">Name</label>
-                            <input class="form-control bg-body-tertiary border-0 rounded-3 py-2" type="text" id="edit_name-{{ client.id }}" name="edit_name"
-                                value="{{client.name}}">
+                            <label for="edit_name-{{ client.id }}"
+                                class="form-label small text-muted fw-medium text-uppercase letter-spacing-1">Name</label>
+                            <input class="form-control bg-body-tertiary border-0 rounded-3 py-2" type="text"
+                                id="edit_name-{{ client.id }}" name="edit_name" value="{{client.name}}" required>
                         </div>
                         <div class="col-md-6">
                             <label for="edit_company-{{ client.id }}"
                                 class="form-label small text-muted fw-medium text-uppercase letter-spacing-1">Company</label>
-                            <input class="form-control bg-body-tertiary border-0 rounded-3 py-2" type="text" id="edit_company-{{ client.id }}"
-                                name="edit_company" value="{{client.company}}">
+                            <input class="form-control bg-body-tertiary border-0 rounded-3 py-2" type="text"
+                                id="edit_company-{{ client.id }}" name="edit_company" value="{{client.company}}">
                         </div>
                         <div class="col-md-6">
                             <label for="edit_phone-{{ client.id }}"
                                 class="form-label small text-muted fw-medium text-uppercase letter-spacing-1">Phone</label>
-                            <input class="form-control bg-body-tertiary border-0 rounded-3 py-2" type="text" id="edit_phone-{{ client.id }}" name="edit_phone"
-                                value="{{client.phone}}">
+                            <input class="form-control bg-body-tertiary border-0 rounded-3 py-2" type="text"
+                                id="edit_phone-{{ client.id }}" name="edit_phone" value="{{client.phone}}">
                         </div>
                         <div class="col-md-6">
                             <label for="edit_address-{{ client.id }}"
                                 class="form-label small text-muted fw-medium text-uppercase letter-spacing-1">Address</label>
-                            <input class="form-control bg-body-tertiary border-0 rounded-3 py-2" type="text" id="edit_address-{{ client.id }}"
-                                name="edit_address" value="{{client.address}}">
+                            <input class="form-control bg-body-tertiary border-0 rounded-3 py-2" type="text"
+                                id="edit_address-{{ client.id }}" name="edit_address" value="{{client.address}}">
                         </div>
                     </div>
 
@@ -261,7 +280,8 @@
                     <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top border-secondary-subtle text-muted"
                         style="font-size: 0.85rem;">
                         <span title="{{ client.created_at.strftime('%Y-%m-%d %H:%M:%S') }}">
-                            <i class="bi bi-calendar3 me-1"></i> Registered on {{ client.created_at.strftime('%b %d, %Y') }}
+                            <i class="bi bi-calendar3 me-1"></i> Registered on {{ client.created_at.strftime('%b %d,
+                            %Y') }}
                         </span>
 
                         <span class="bg-secondary-subtle text-secondary rounded-pill px-3 py-1 fw-medium">
@@ -272,8 +292,10 @@
                 </div>
 
                 <div class="modal-footer bg-body-tertiary border-top-0 pt-0 pb-4 px-4">
-                    <button type="button" class="btn btn-secondary px-4 border-0 mt-4" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary text-white px-4 fw-medium shadow-sm mt-4">Save changes</button>
+                    <button type="button" class="btn btn-secondary px-4 border-0 mt-4"
+                        data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary text-white px-4 fw-medium shadow-sm mt-4">Save
+                        changes</button>
                 </div>
             </form>
         </div>
@@ -302,9 +324,10 @@
                 <div class="input-group mb-3 justify-content-center">
                     <!-- Password input to copy it in clipboard -->
                     <input type="text" id="newPassCopy"
-                        class="form-control text-center fs-4 font-monospace bg-body-tertiary border-0 rounded-pill py-2" value="{{ temp_pass }}"
-                        readonly>
-                    <button class="btn btn-outline-info btn-copy-creds rounded-pill px-4 ms-2" data-target="newPassCopy" type="button">
+                        class="form-control text-center fs-4 font-monospace bg-body-tertiary border-0 rounded-pill py-2"
+                        value="{{ temp_pass }}" readonly>
+                    <button class="btn btn-outline-info btn-copy-creds rounded-pill px-4 ms-2" data-target="newPassCopy"
+                        type="button">
                         <i class="bi bi-clipboard me-1"></i> Copy
                     </button>
                 </div>
