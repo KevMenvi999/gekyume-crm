@@ -43,38 +43,52 @@ document.addEventListener('DOMContentLoaded', function () {
                 // Send the theme preference as JSON in the request body
                 body: JSON.stringify({ dark_mode: isDarkMode })
             })
-            // Handle the response from the server
-            .then(response => response.json())
-            // Log the success or failure of the theme update on the server
-            .then(data => {
-                if (data.success) {
-                    console.log('Theme updated successfully on the server.');
-                } else {
-                    console.error('Failed to update theme on the server:', data.message);
-                }
-            })
-            // Catch any errors that occur during the fetch request
-            .catch (error => {
-                console.error('Error while updating theme on the server:', error);
-            }); 
+                // Handle the response from the server
+                .then(response => response.json())
+                // Log the success or failure of the theme update on the server
+                .then(data => {
+                    if (data.success) {
+                        console.log('Theme updated successfully on the server.');
+                    } else {
+                        console.error('Failed to update theme on the server:', data.message);
+                    }
+                })
+                // Catch any errors that occur during the fetch request
+                .catch(error => {
+                    console.error('Error while updating theme on the server:', error);
+                });
         });
     }
 
-    // 2. SYNC SETTINGS PREFERENCES WITH LOCALSTORAGE
+    // 2. SYNC SETTINGS PREFERENCES WITH LOCALSTORAGE (ON SUBMIT)
     const preferencesForm = document.getElementById('preferencesForm');
     if (preferencesForm) {
         preferencesForm.addEventListener('submit', function () {
-            // find the select element for dark mode within the form
+
             const themeSelect = this.querySelector('select[name="dark_mode"]');
-            
+
             if (themeSelect) {
-                // The value '1' is Dark Mode, '0' is Light Mode
                 const selectedValue = themeSelect.value;
-                const themeName = (selectedValue === '1') ? 'dark' : 'light';
-                
-                // save the selected theme to localStorage and update the document's data-bs-theme attribute
+                let themeName;
+
+                if (selectedValue === '1') {
+                    themeName = 'dark';
+                } else {
+                    themeName = 'light';
+                }
+
                 localStorage.setItem('theme', themeName);
+
                 document.documentElement.setAttribute('data-bs-theme', themeName);
+
+                const themeSwitch = document.getElementById('theme-switch');
+                if (themeSwitch) {
+                    if (themeName === 'dark') {
+                        themeSwitch.checked = true;
+                    } else {
+                        themeSwitch.checked = false;
+                    }
+                }
             }
         });
     }
@@ -177,14 +191,14 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 
-// 7. PDF GENERATION (INVOICE)
+    // 7. PDF GENERATION (INVOICE)
     const downloadPdfBtn = document.getElementById('downloadPdfBtn');
-    
+
     if (downloadPdfBtn) {
-        downloadPdfBtn.addEventListener('click', function() {
+        downloadPdfBtn.addEventListener('click', function () {
             const invoiceElement = document.getElementById('invoiceContent');
             const originalBtnHTML = downloadPdfBtn.innerHTML;
-            
+
             downloadPdfBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i> Generating...';
             downloadPdfBtn.disabled = true;
 
@@ -193,20 +207,20 @@ document.addEventListener('DOMContentLoaded', function () {
                 margin: 0.4,
                 filename: 'Gekyume_Invoice.pdf',
                 image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { 
-                    scale: 2, 
+                html2canvas: {
+                    scale: 2,
                     useCORS: true,
                     // Set the theme to light for the PDF generation to ensure consistent appearance
-                    onclone: function(clonedDoc) {
+                    onclone: function (clonedDoc) {
                         clonedDoc.documentElement.setAttribute('data-bs-theme', 'light');
                     }
                 },
                 jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
             }).from(invoiceElement).save().then(() => {
-                
+
                 downloadPdfBtn.innerHTML = originalBtnHTML;
                 downloadPdfBtn.disabled = false;
-                
+
             }).catch(err => {
                 console.error("PDF Error: ", err);
                 downloadPdfBtn.innerHTML = originalBtnHTML;
