@@ -11,7 +11,7 @@
          class="mb-3 img-fluid" 
          style="max-width: 100px;">
     <h1 class="display-3 fw-bold mb-3">Gekyume CRM</h1>
-    <p class="lead text-muted mb-4">Enterprise management without friction.</p>
+    <p class="lead text-muted mb-4">Manage clients. Master stock.</p>
     <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
       <a href="#lead-form" class="btn btn-primary btn-lg px-4">Get Started</a>
       <a href="#features" class="btn btn-outline-secondary btn-lg px-4">Learn More</a>
@@ -27,9 +27,9 @@
       <div class="col">
         <div class="card h-100 text-center border-0 shadow-sm">
           <div class="card-body">
-            <i class="bi bi-people fs-1 text-primary mb-3 d-block"></i>
-            <h5 class="card-title">Customer Management</h5>
-            <p class="card-text text-muted small">Centralize your customer information in one place with secure role-based access.</p>
+            <i class="bi bi-person-vcard fs-1 text-primary mb-3 d-block"></i>
+            <h5 class="card-title">Client Management</h5>
+            <p class="card-text text-muted small">Manage roles. Secure profiles.</p>
           </div>
         </div>
       </div>
@@ -37,9 +37,9 @@
       <div class="col">
         <div class="card h-100 text-center border-0 shadow-sm">
           <div class="card-body">
-            <i class="bi bi-clipboard-data fs-1 text-primary mb-3 d-block"></i>
-            <h5 class="card-title">Order Tracking</h5>
-            <p class="card-text text-muted small">Track the full lifecycle of orders, from creation to final delivery.</p>
+            <i class="bi bi-receipt fs-1 text-primary mb-3 d-block"></i>
+            <h5 class="card-title">Order Processing</h5>
+            <p class="card-text text-muted small">Seamless orders. Instant invoices.</p>
           </div>
         </div>
       </div>
@@ -47,9 +47,9 @@
       <div class="col">
         <div class="card h-100 text-center border-0 shadow-sm">
           <div class="card-body">
-            <i class="bi bi-graph-up-arrow fs-1 text-primary mb-3 d-block"></i>
-            <h5 class="card-title">Real-time Reports</h5>
-            <p class="card-text text-muted small">Visualize key metrics and make data-driven decisions.</p>
+            <i class="bi bi-boxes fs-1 text-primary mb-3 d-block"></i>
+            <h5 class="card-title">Inventory Control</h5>
+            <p class="card-text text-muted small">Monitor levels. Audit movements.</p>
           </div>
         </div>
       </div>
@@ -65,8 +65,8 @@
       <div class="col-md-8 col-lg-6">
         <div class="card shadow-sm p-4 p-md-5">
           <div class="text-center mb-4">
-            <h3 class="fw-bold">Ready to get started?</h3>
-            <p class="text-muted">Leave your details and our team will contact you to set up your enterprise account.</p>
+            <h3 class="fw-bold">Ready to take control?</h3>
+            <p class="text-muted">Your clients and stock, centralized in a custom deployment.</p>
           </div>
           
           <form action="/submit_lead" method="POST">
@@ -74,15 +74,15 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="mb-3">
               <label for="leadName" class="form-label text-muted small fw-bold">Full Name</label>
-              <input type="text" class="form-control" id="leadName" name="name" required>
+              <input type="text" class="form-control" id="leadName" name="name" placeholder="E.g., John Doe" required>
             </div>
             <div class="mb-3">
               <label for="leadEmail" class="form-label text-muted small fw-bold">Work Email</label>
-              <input type="email" class="form-control" id="leadEmail" name="email" placeholder="joe@company.com" required>
+              <input type="email" class="form-control" id="leadEmail" name="email" placeholder="user@company.com" required>
             </div>
             <div class="mb-4">
-              <label for="leadMessage" class="form-label text-muted small fw-bold">How can we help you?</label>
-              <textarea class="form-control" id="leadMessage" name="message" rows="3" placeholder="Tell us about your company needs..." required></textarea>
+              <label for="leadMessage" class="form-label text-muted small fw-bold">Operational Setup</label>
+              <textarea class="form-control" id="leadMessage" name="message" rows="3" placeholder="How are you currently tracking your clients and inventory?" required></textarea>
             </div>
             <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Request Access</button>
           </form>
