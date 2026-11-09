@@ -1,4 +1,6 @@
-
+/* ==========================================================================
+   Sidebar & Layout
+   ========================================================================== */
 #sidebar {
     width: 66px;
     transition: width 0.4s ease;
@@ -32,7 +34,9 @@
     align-items: center;
 }
 
-
+/* ==========================================================================
+   Theme Switcher
+   ========================================================================== */
 .theme-switch {
     cursor: pointer;
     user-select: none;
@@ -47,7 +51,6 @@
     box-shadow: none;
 }
 
-
 .theme-switch .bi-sun, .theme-switch .bi-moon {
     transition: opacity 0.2s ease;
 }
@@ -60,7 +63,9 @@
     opacity: 0.5;
 }
 
-/* Print Styles */
+/* ==========================================================================
+   Print Styles (Invoice)
+   ========================================================================== */
 @media print {
     /* 1. hide print physical margins */
     @page {
@@ -92,228 +97,97 @@
     }
 }
 
-/* Custom text sizes */
+/* ==========================================================================
+   Global Utilities (Width, Typography, Flexbox)
+   ========================================================================== */
 
-.text-micro-header {
-    font-size: 0.75rem;
-    letter-spacing: 0.5px;
+/* Max Width Helpers */
+.max-w-120 { max-width: 120px; }
+.max-w-150 { max-width: 150px; }
+.max-w-420 { max-width: 420px; }
+.max-w-500 { max-width: 500px; }
+.max-w-950 { max-width: 950px; }
+.text-max-width-170 { max-width: 170px; }
+.text-max-width-190 { max-width: 190px; }
+
+/* Flexbox Helpers */
+.min-w-0 { min-width: 0; }
+
+/* Typography & Display Helpers */
+.fs-065 { font-size: 0.65rem; }
+.letter-spacing-1, .letter-spacing-half { letter-spacing: 0.5px; } /* Combined identical classes */
+.line-height-1-6 { line-height: 1.6; }
+.metadata-text { font-size: 0.85rem; }
+.text-micro-header, .card-inner-header, .lead-message-label { 
+    font-size: 0.75rem; 
+    letter-spacing: 0.5px; 
 }
 
-/* custom size for status badges */
-.status-badge {
-    min-width: 95px;
+/* ==========================================================================
+   Icons & Avatars
+   ========================================================================== */
+.icon-size-32 { width: 32px; height: 32px; }
+.icon-size-36, .icon-btn-36 { width: 36px; height: 36px; }
+.icon-size-40 { width: 40px; height: 40px; }
+.icon-size-42, .person-icon { width: 42px; height: 42px; } /* Fixed broken .person-icon */
+.logo-70 { width: 70px; }
+.user-icon { font-size: 2.5rem; }
+
+.avatar-md {
+    width: 45px;
+    height: 45px;
+    font-size: 1rem;
+}
+
+.avatar-lg {
+    width: 50px;
+    height: 50px;
+    font-size: 1.2rem;
+}
+
+/* ==========================================================================
+   UI Components (Badges, Inputs, Tables)
+   ========================================================================== */
+
+/* Badges */
+.status-badge, .badge-status, .badge-status-md {
+    min-width: 95px; /* Unified similar badge sizes */
     text-align: center;
 }
-
-.movement-note {
-    max-width: 150px
+.badge-status-sm {
+    font-size: 0.8rem;
+    min-width: 80px;
 }
 
-.compact-search {
-    max-width: 400px;
-}
+/* Inputs & Selectors */
+.qty-input, .quantity-selector { width: 70px; background-color: var(--bs-body-bg); }
+.input-qty-width { width: 80px; }
+.temp-pass-input { max-width: 200px; }
+.compact-search, .search-input, .sales-controls { max-width: 400px; }
+.dropdown-status { max-width: 140px; }
 
-.quantity-selector {
-    width: 60px;
+/* Modals */
+.modal-overlay-bg {
+    background: rgba(0, 0, 0, 0.5);
 }
-
-.search-input {
-    max-width: 500px;
-}
-
-.lead-mail {
-    max-width: 150px;
-}
-
-.sales-controls {
-    max-width: 500px;
-}
-
-.user-icon {
-    font-size: 2.5rem;
-}
-
-.lead-name {
-    max-width: 150px;
-}
-
-.lead-message-label {
-    font-size: 0.75rem;
-    letter-spacing: 0.5px;
-}
-
-.dropdown-status {
-    max-width: 140px;
-}
-
 .context-banner {
     background-color: rgba(13, 110, 253, 0.05);
     border-color: rgba(13, 110, 253, 0.15) !important;
 }
 
-.person-icon {/* ==========================================================================
-   Card Layout Helpers
-   ========================================================================== */
-
-/* Ensures flex items can shrink below their minimum intrinsic size, preventing overflow */
-.min-w-0 {
-    min-width: 0;
+/* Tables */
+.col-order-id {
+    width: 1%;
+    white-space: nowrap;
 }
 
-/* Constrains text to a specific maximum width before truncating */
-.text-max-width-170 {
-    max-width: 170px;
-}
+/* Miscellaneous */
+.min-vh-80 { min-height: 80vh; }
+.bg-warning-exact { background-color: #ffc107 !important; }
 
 /* ==========================================================================
-   Typography Helpers
+   Account Settings Tabs
    ========================================================================== */
-
-/* Defines small styling for internal headers inside cards (e.g., "Contact Details") */
-.card-inner-header {
-    font-size: 0.75rem;
-    letter-spacing: 0.5px;
-}
-
-/* Defines a specific font size for metadata elements */
-.metadata-text {
-    font-size: 0.85rem;
-}
-
-/* ==========================================================================
-   Avatars & Modals (Specific usage in Clients/Leads)
-   ========================================================================== */
-
-/* Sets fixed dimensions for avatar badges inside lists or cards */
-.avatar-md {
-    width: 45px;
-    height: 45px;
-    font-size: 1rem;
-}
-
-/* Sets fixed dimensions for larger avatar badges used in detail modals */
-.avatar-lg {
-    width: 50px;
-    height: 50px;
-    font-size: 1.2rem;
-}
-
-/* Ensures the modal overlay background appears correctly */
-.modal-overlay-bg {
-    background: rgba(0, 0, 0, 0.5);
-}
-
-/* Sets a maximum width for the temporary password input to keep it centered and readable */
-.temp-pass-input {
-    max-width: 200px;
-}
-    width: 42px;
-    height: 42px;
-}
-
-
-/* ==========================================================================
-   Card Layout Helpers
-   ========================================================================== */
-
-/* Ensures flex items can shrink below their minimum intrinsic size, preventing overflow */
-.min-w-0 {
-    min-width: 0;
-}
-
-/* Constrains text to a specific maximum width before truncating */
-.text-max-width-170 {
-    max-width: 170px;
-}
-
-/* ==========================================================================
-   Typography Helpers
-   ========================================================================== */
-
-/* Defines small styling for internal headers inside cards (e.g., "Contact Details") */
-.card-inner-header {
-    font-size: 0.75rem;
-    letter-spacing: 0.5px;
-}
-
-/* Defines a specific font size for metadata elements */
-.metadata-text {
-    font-size: 0.85rem;
-}
-
-/* ==========================================================================
-   Avatars & Modals (Specific usage in Clients/Leads)
-   ========================================================================== */
-
-/* Sets fixed dimensions for avatar badges inside lists or cards */
-.avatar-md {
-    width: 45px;
-    height: 45px;
-    font-size: 1rem;
-}
-
-/* Sets fixed dimensions for larger avatar badges used in detail modals */
-.avatar-lg {
-    width: 50px;
-    height: 50px;
-    font-size: 1.2rem;
-}
-
-/* Ensures the modal overlay background appears correctly */
-.modal-overlay-bg {
-    background: rgba(0, 0, 0, 0.5);
-}
-
-/* Sets a maximum width for the temporary password input to keep it centered and readable */
-.temp-pass-input {
-    max-width: 200px;
-}
-
-.max-w-500 {
-    max-width: 500px;
-}
-
-.qty-input {
-    width: 70px;
-    background-color: var(--bs-body-bg);
-}
-
-.text-max-width-190 {
-    max-width: 190px;
-}
-
-/* login utilities */
-.min-vh-80 {
-    min-height: 80vh;
-}
-
-.max-w-420 {
-    max-width: 420px;
-}
-
-.logo-70 {
-    width: 70px;
-}
-
-/* Additional utility classes for the profile page */
-.max-w-500 {
-    max-width: 500px;
-}
-
-.fs-065 {
-    font-size: 0.65rem;
-}
-
-.letter-spacing-1 {
-    letter-spacing: 0.5px;
-}
-
-.max-w-950 {
-    max-width: 950px;
-}
-
-
-/* Account Settings Tabs */
 #settingsTabs .nav-link {
     color: var(--bs-secondary);
     border: 1px solid transparent;
@@ -333,103 +207,4 @@
     border-color: var(--bs-primary) var(--bs-primary) transparent var(--bs-primary) !important;
     border-style: solid;
     border-width: 1px 1px 0px 1px; 
-}
-
-/* Additional utility classes for the client     page */
-.max-w-500 {
-    max-width: 500px;
-}
-
-.icon-btn-36 {
-    width: 36px;
-    height: 36px;
-}
-
-.letter-spacing-1 {
-    letter-spacing: 0.5px;
-}
-
-/* Additional utility classes for the dashboard page */
-.max-w-120 {
-    max-width: 120px;
-}
-
-.badge-status {
-    font-size: 0.75rem;
-    min-width: 100px;
-}
-
-/* Additional utility classes for the leads page */
-.max-w-500 {
-    max-width: 500px;
-}
-
-.icon-size-42 {
-    width: 42px;
-    height: 42px;
-}
-
-.icon-size-32 {
-    width: 32px;
-    height: 32px;
-}
-
-.icon-size-40 {
-    width: 40px;
-    height: 40px;
-}
-
-.bg-warning-exact {
-    background-color: #ffc107 !important;
-}
-
-.letter-spacing-half {
-    letter-spacing: 0.5px;
-}
-
-.line-height-1-6 {
-    line-height: 1.6;
-}
-
-/* Additional utility classes for the movements page */
-.max-w-500 {
-    max-width: 500px;
-}
-
-.max-w-120 {
-    max-width: 120px;
-}
-
-.max-w-150 {
-    max-width: 150px;
-}
-
-.letter-spacing-half {
-    letter-spacing: 0.5px;
-}
-
-.badge-status-sm {
-    font-size: 0.8rem;
-    min-width: 80px;
-}
-
-/* Additional utility classes for the orders page */
-.col-order-id {
-    width: 1%;
-    white-space: nowrap;
-}
-
-.badge-status-md {
-    font-size: 0.8rem;
-    min-width: 100px;
-}
-
-/* Additional utility classes for the products page */
-.icon-size-36 {
-    width: 36px;
-    height: 36px;
-}
-
-.input-qty-width {
-    width: 80px;
 }
