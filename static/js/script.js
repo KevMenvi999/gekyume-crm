@@ -229,4 +229,15 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+
+    // 8. Auto-dismiss success alerts after 4 seconds
+    setTimeout(function() {
+        const successAlerts = document.querySelectorAll('.alert.alert-success');
+        
+        successAlerts.forEach(function(alertNode) {
+            const alert = new bootstrap.Alert(alertNode);
+            alert.close();
+        });
+    }, 4000);
+
 });
