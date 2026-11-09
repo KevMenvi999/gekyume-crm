@@ -58,8 +58,8 @@
                             {% for movement in movements %}
                             <tr>
                                 <!-- Product name -->
-                                <td class="fw-bold ps-2 ps-md-4 py-3 text-secondary">
-                                    <span class="d-inline-block text-truncate text-nowrap max-w-120"
+                                <td class="ps-2 ps-md-4 py-3 text-secondary">
+                                    <span class="fw-semibold d-inline-block text-truncate text-nowrap max-w-120"
                                         title="{{ movement.product.name }}">
                                         {{ movement.product.name }}
                                     </span>
@@ -95,11 +95,11 @@
                                     </div>
                                 </td>
 
-                                <td class="d-none d-md-table-cell text-muted small py-3">{{ movement.user.username }}
+                                <td class="d-none d-md-table-cell text-muted fw-medium small py-3">{{ movement.user.username }}
                                 </td>
-                                <td class="d-none d-md-table-cell text-muted small py-3">{{
+                                <td class="d-none d-md-table-cell text-muted fw-medium small py-3">{{
                                     movement.created_at.strftime('%b %d, %Y') }}</td>
-                                <td class="d-none d-lg-table-cell text-truncate text-muted small py-3 movement-note max-w-150"
+                                <td class="d-none d-lg-table-cell text-truncate text-muted fw-medium small py-3 max-w-150"
                                     title="{{ movement.note or '-' }}">{{ movement.note or '-' }}</td>
 
                                 <!-- Action buttons -->
