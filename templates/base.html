@@ -146,12 +146,9 @@
                                     <hr class="dropdown-divider">
                                 </li>
                                 <!-- logout button -->
-                                <li class="d-flex align-items-center gap-2 bg-danger text-white px-3 py-2 rounded-1"
-                                    style="--bs-dropdown-link-hover-bg: var(--bs-danger); --bs-dropdown-link-hover-color: #fff;">
-
-                                    <i class="bi bi-door-closed"></i>
-                                    <!-- the link now inherits the white color and doesn't generate a second background -->
-                                    <a class="dropdown-item text-white p-0 bg-transparent" href="{{url_for('logout')}}">Sign out</a>
+                                <li class="dropdown-item d-flex align-items-center gap-2">
+                                    <i class="bi bi-door-closed text-danger"></i>
+                                    <a class="dropdown-item text-danger" href="{{url_for('logout')}}">Sign out</a>
                                 </li>
                             </ul>
                         </div>
@@ -228,7 +225,8 @@
                     class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2">
                     <i class="bi bi-gear"></i> Account Settings
                 </a>
-                <a href="{{ url_for('logout') }}" class="btn btn-danger w-100 d-flex align-items-center justify-content-center gap-2">
+                <a href="{{ url_for('logout') }}"
+                    class="btn btn-danger w-100 d-flex align-items-center justify-content-center gap-2">
                     <i class="bi bi-door-closed"></i> Sign out
                 </a>
             </div>
