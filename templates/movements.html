@@ -117,14 +117,16 @@
                     </table>
                 </div>
                 {% else %}
-                <!-- Empty state -->
-                <div class="py-5 text-center bg-body-tertiary">
-                    <div class="text-muted">
-                        <i class="bi bi-arrow-left-right fs-1 d-block mb-3 opacity-50"></i>
-                        <h5 class="fw-medium">No Movements found</h5>
-                        <p class="small mb-0">
-                            There are no stock movements recorded in the system at the moment.
-                        </p>
+        <!-- empty state -->
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm rounded-4 bg-body-tertiary py-5 text-center">
+                        <div class="card-body text-muted">
+                            <i class="bi bi-arrow-left-right fs-1 opacity-25 mb-3 d-block"></i>
+                            <h5 class="fw-medium">No movements found</h5>
+                            <p class="small mb-0">
+                                There are no stock movements recorded in the system at the moment.
+                            </p>
+                        </div>
                     </div>
                 </div>
                 {% endif %}

@@ -147,22 +147,23 @@
         </div>
 
         {% else %}
-        <!-- Empty state -->
-        <div class="card border-0 shadow-sm py-5 text-center">
-            <div class="card-body text-muted">
-                <i class="bi bi-inbox display-5 d-block mb-3 opacity-50"></i>
-                <h5 class="fw-normal">No orders found</h5>
-                <p class="small mb-0">
-                    {% if current_user.role == 'admin' %}
-                    There are no customer orders registered in the system yet.
-                    {% else %}
-                    You haven't placed any orders yet. Visit the products catalog to make your first purchase!
-                    {% endif %}
-                </p>
-            </div>
-        </div>
+        <!-- empty state -->
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm rounded-4 bg-body-tertiary py-5 text-center">
+                        <div class="card-body text-muted">
+                            <i class="bi bi-inbox fs-1 opacity-25 mb-3 d-block"></i>
+                            <h5 class="fw-medium">No orders found</h5>
+                            <p class="small mb-0">
+                                {% if current_user.role == 'admin' %}
+                                There are no customer orders registered in the system yet.
+                                {% else %}
+                                You haven't placed any orders yet. Visit the products catalog to make your first purchase!
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
         {% endif %}
-
     </div>
 </div>
 </div>
