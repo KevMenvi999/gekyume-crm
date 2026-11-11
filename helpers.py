@@ -1,5 +1,5 @@
+import secrets
 import string
-import random
 import humanize
 from datetime import datetime, timezone
 from functools import wraps
@@ -7,11 +7,10 @@ from flask import flash, redirect, url_for
 from flask_login import current_user
 
 
-# Helper function to generate a random password
+# Helper function to generate a random password using the secrets module for better security
 def generate_password(length=8):
-    # generate a random password using string and random modules
     characters = string.ascii_letters + string.digits
-    password = ''.join(random.choices(characters, k=length))
+    password = ''.join(secrets.choice(characters) for _ in range(length))
     return password
 
 
