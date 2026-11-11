@@ -48,12 +48,14 @@
 
                                 <div class="d-flex align-items-center gap-3 mb-3 mb-md-0 flex-grow-1 min-w-0">
                                     <!-- User icon -->
-                                    <div class="bg-body-tertiary rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0 icon-size-42">
+                                    <div
+                                        class="bg-body-tertiary rounded-circle p-2 d-flex align-items-center justify-content-center flex-shrink-0 icon-size-42">
                                         <i class="bi bi-person text-secondary fs-5"></i>
                                     </div>
 
                                     <div class="lh-sm flex-grow-1 min-w-0">
-                                        <h5 class="card-title fw-bold mb-1 lead-name text-truncate" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ lead.name }}">
+                                        <h5 class="card-title fw-bold mb-1 lead-name text-truncate"
+                                            data-bs-toggle="tooltip" data-bs-placement="top" title="{{ lead.name }}">
                                             {{ lead.name }}
                                         </h5>
                                         <a href="mailto:{{ lead.email }}"
@@ -120,10 +122,12 @@
 
                             <!-- lead message -->
                             <div class="bg-body-tertiary rounded-4 p-3 mb-0 flex-grow-1 border-0">
-                                <h6 class="text-uppercase text-muted fw-semibold mb-2 lead-message-label small letter-spacing-half">
+                                <h6
+                                    class="text-uppercase text-muted fw-semibold mb-2 lead-message-label small letter-spacing-half">
                                     <i class="bi bi-chat-left-text me-1 opacity-50"></i> Message
                                 </h6>
-                                <p class="card-text small text-muted fst-italic mb-0 mt-2 line-height-1-6" title="{{ lead.message }}">
+                                <p class="card-text small text-muted fst-italic mb-0 mt-2 line-height-1-6"
+                                    title="{{ lead.message }}">
                                     "{{ lead.message }}"
                                 </p>
                             </div>
@@ -132,11 +136,8 @@
                         <!-- card controls into the footer -->
                         <div class="card-footer bg-transparent border-0 pt-0 pb-4 px-4">
                             <div class="d-flex justify-content-between align-items-center gap-2">
-
                                 <!-- dropdown to change status -->
-                                <form action="{{ url_for('update_lead_status', id=lead.id) }}" method="POST"
-                                    class="m-0 flex-grow-1 dropdown-status">
-                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="m-0 flex-grow-1 dropdown-status">
                                     <div class="input-group input-group-sm">
                                         <div class="dropdown w-100">
                                             <button
@@ -166,7 +167,7 @@
                                             </ul>
                                         </div>
                                     </div>
-                                </form>
+                                </div>
 
                                 <!-- action buttons -->
                                 <div class="d-flex gap-2">
@@ -248,7 +249,8 @@
 
                     <!-- context banner -->
                     <div class="d-flex align-items-center p-3 mb-4 rounded-4 bg-body-tertiary border-0">
-                        <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center me-3 shadow-sm flex-shrink-0 icon-size-40">
+                        <div
+                            class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center me-3 shadow-sm flex-shrink-0 icon-size-40">
                             <i class="bi bi-person-check fs-5"></i>
                         </div>
                         <div>
@@ -309,17 +311,20 @@
                 </div>
                 <div class="modal-body p-4">
                     <div class="mb-4">
-                        <label class="form-label small text-muted fw-medium text-uppercase letter-spacing-half">Name *</label>
+                        <label class="form-label small text-muted fw-medium text-uppercase letter-spacing-half">Name
+                            *</label>
                         <input type="text" class="form-control bg-body-tertiary border-0 rounded-3 py-2" name="name"
                             required placeholder="e.g. Jane Doe">
                     </div>
                     <div class="mb-4">
-                        <label class="form-label small text-muted fw-medium text-uppercase letter-spacing-half">Email *</label>
+                        <label class="form-label small text-muted fw-medium text-uppercase letter-spacing-half">Email
+                            *</label>
                         <input type="email" class="form-control bg-body-tertiary border-0 rounded-3 py-2" name="email"
                             required placeholder="jane@example.com">
                     </div>
                     <div class="mb-2">
-                        <label class="form-label small text-muted fw-medium text-uppercase letter-spacing-half">Message / Notes</label>
+                        <label class="form-label small text-muted fw-medium text-uppercase letter-spacing-half">Message
+                            / Notes</label>
                         <textarea class="form-control bg-body-tertiary border-0 rounded-3 py-2" name="message" rows="3"
                             placeholder="Enter a message or notes about the lead..."></textarea>
                     </div>
