@@ -483,7 +483,11 @@ def create_app():
     @app.route('/update_theme', methods=['POST'])
     @login_required
     def update_theme():
-        data = request.get_json()
+        data = request.get_json(silent=True)
+
+        if not data:
+            return jsonify({'success': False, 'message': 'Invalid request data.'}), 400
+
         is_dark = data.get('dark_mode')
         
         if is_dark is not None:
@@ -518,8 +522,8 @@ def create_app():
             try:
                 price = float(product_price)
                 stock = int(product_stock)
-                if price < 0 or stock < 0:
-                    flash('Price and stock must be non-negative.', 'danger')
+                if price <= 0 or stock < 0:
+                    flash('Price and stock must be positive values.', 'danger')
                     return redirect(url_for('products'))
             except ValueError:
                 flash('Invalid price or stock value.', 'danger')
@@ -572,7 +576,13 @@ def create_app():
         try:
             product.name = request.form.get('edit_product_name')
             product.description = request.form.get('edit_product_description')
-            product.price = float(request.form.get('edit_product_price', 0))
+            price_value = float(request.form.get('edit_product_price', '0'))
+
+            if price_value <= 0:
+                flash('Price must be a positive value.', 'danger')
+                return redirect(url_for('products'))
+
+            product.price = price_value
 
             db.session.commit()
             flash('Product updated successfully.', 'success')
@@ -713,21 +723,30 @@ def create_app():
             flash('An error occurred while restocking the product.', 'danger')
             return redirect(url_for('products'))
 
+
     @app.route('/orders')
     @login_required
     def orders():
         product_id = request.args.get('product_id')
+
+        # Base query for orders
+        query = Order.query
+
+        # Filter orders based on user role
+        if current_user.role != 'admin':
+            if current_user.client:
+                query = query.filter_by(client_id=current_user.client.id)
+            else:
+                return render_template("orders.html", title="My Orders", orders=[])
         
+        # Filter orders by product if product_id is provided
         if product_id:
-            orders_list = Order.query.join(OrderItem).filter(OrderItem.product_id == product_id).order_by(Order.date_created.desc()).all()
-            return render_template("orders.html", title="Orders for Product", orders=orders_list)
+            query = query.join(OrderItem).filter(OrderItem.product_id == product_id)
         
-        if current_user.role == 'admin':
-            all_orders = Order.query.order_by(Order.date_created.desc()).all()
-            return render_template("orders.html", title="Manage Orders", orders=all_orders)
-        else:
-            client_orders = Order.query.filter_by(client_id=current_user.client.id).order_by(Order.date_created.desc()).all() if current_user.client else []
-            return render_template("orders.html", title="My Orders", orders=client_orders)
+        # Fetch all orders ordered by creation date
+        all_orders = query.order_by(Order.date_created.desc()).all()
+        return render_template("orders.html", title="Orders" if current_user.role == 'admin' else "My Orders", orders=all_orders)
+
 
     @app.route('/orders/<int:id>/update_status', methods=['POST'])
     @login_required
