@@ -4,20 +4,17 @@
 {% block content %}
 <div class="container py-4">
 
-    <!-- action buttons (These won't be printed due to d-print-none) -->
-    <!-- d-grid en móvil hace que se apilen 100% ancho, d-sm-flex los pone en fila en pantallas más grandes -->
+    <!-- action buttons -->
     <div class="d-grid d-sm-flex justify-content-sm-between gap-3 mb-4 d-print-none">
         <a href="{{ url_for('orders') }}" class="btn btn-secondary">
             <i class="bi bi-arrow-left me-2"></i> Back to Orders
         </a>
-        <!-- Cambio 1: Le quitamos el window.print(), cambiamos el icono y le damos un ID -->
-        <button id="downloadPdfBtn" class="btn btn-primary">
+          <button id="downloadPdfBtn" class="btn btn-primary">
             <i class="bi bi-download me-2"></i> Download PDF
         </button>
     </div>
 
     <!-- main container -->
-    <!-- Cambio 2: Le agregamos el ID "invoiceContent" para que JS sepa qué capturar -->
     <div id="invoiceContent" class="card invoice-container border-0 shadow-sm rounded-4 bg-body overflow-hidden">
         <div class="card-body p-4 p-md-5">
             
@@ -32,8 +29,7 @@
                 </div>
             </div>
 
-            <!-- invoice body (gy-4 separa las columnas cuando se apilan en móvil) -->
-            <div class="row mb-5 gy-4">
+              <div class="row mb-5 gy-4">
                 <!-- Seller -->
                 <div class="col-12 col-md-4">
                     <h6 class="text-uppercase text-muted fw-bold mb-3" style="letter-spacing: 0.5px;">From</h6>
@@ -55,7 +51,6 @@
                         Email: {{ order.client.user.email }}
                     </div>
                 </div>
-                <!-- Invoice Details (Reemplazado tabla por Flexbox para evitar desbordes) -->
                 <div class="col-12 col-md-4 text-md-end">
                     <h6 class="text-uppercase text-muted fw-bold mb-3" style="letter-spacing: 0.5px;">Details</h6>
                     <div class="d-flex flex-column align-items-md-end small">
@@ -76,7 +71,6 @@
                 <table class="table table-hover table-borderless align-middle mb-0">
                     <thead class="bg-body-tertiary text-muted small text-uppercase" style="letter-spacing: 0.5px;">
                         <tr>
-                            <!-- Removidos los widths fijos -->
                             <th class="ps-3 py-3 border-bottom-0 rounded-start">Item Description</th>
                             <th class="text-center py-3 border-bottom-0">Qty</th>
                             <th class="text-end py-3 border-bottom-0 text-nowrap">Unit Price</th>
@@ -85,7 +79,6 @@
                     </thead>
                     <tbody class="border-top-0 border-bottom-0">
                         {% for item in order.order_items %}
-                        <!-- Borde inferior sutil para dividir items -->
                         <tr class="border-bottom border-secondary-subtle">
                             <td class="ps-3 py-3 text-secondary fw-semibold">{{ item.product.name }}</td>
                             <td class="text-center py-3">{{ item.quantity }}</td>
@@ -97,7 +90,6 @@
                 </table>
             </div>
 
-            <!-- Totals (Reemplazado tabla por una caja limpia) -->
             <div class="row justify-content-end">
                 <div class="col-12 col-sm-8 col-md-6 col-lg-4">
                     <div class="bg-body-tertiary rounded-4 p-4 border border-secondary-subtle">

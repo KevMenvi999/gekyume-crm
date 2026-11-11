@@ -35,7 +35,7 @@
                         </span>
                         <input type="search" id="searchInput" class="form-control border-0 bg-transparent shadow-none"
                             placeholder="{% if current_user.role == 'admin' %}Search by ID, client, status...{% else %}Search by ID, date, status...{% endif %}">
-                        <!-- Clear button integrated into the pill -->
+                        <!-- Clear button -->
                         <a href="{{ url_for('orders') }}"
                             class="btn btn-outline-secondary border-0 d-flex align-items-center px-4 fw-medium">
                             Clear
@@ -184,7 +184,6 @@
 
             <div class="modal-body px-4 py-3">
                 <!-- Order Summary -->
-                <!-- Ticket view -->
                 <div class="bg-body-tertiary rounded p-4 mb-4 border">
                     <div class="d-flex justify-content-between mb-2">
                         <span class="text-muted small">Client</span>
@@ -251,7 +250,7 @@
                             <li>
                                 <form action="{{ url_for('update_order_status', id=order.id) }}" method="POST"
                                     class="m-0" {% if st in ['Completed', 'Cancelled' ] %}
-                                    onsubmit="return confirm('¿Are you sure you want to change this order status to {{ st }}? This action is permanent.');"
+                                    onsubmit="return confirm('Are you sure you want to change this order status to {{ st }}? This action is permanent.');"
                                     {% endif %}>
 
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -322,12 +321,12 @@
                     <i class="bi bi-file-earmark-text me-2"></i> Invoice
                 </a>
 
-                <!-- Right container: Cancel and Close -->
+                <!-- Cancel and Close -->
                 <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2">
                     
                     {% if current_user.role != 'admin' and order.status == 'Pending' %}
                     <form action="{{ url_for('cancel_order', id=order.id) }}" method="POST" class="m-0 d-flex"
-                        onsubmit="return confirm('¿Are you sure you want to cancel this order? This action cannot be undone.');"
+                        onsubmit="return confirm('Are you sure you want to cancel this order? This action cannot be undone.');"
                         title="{% if order.status != 'Pending' %}Only active when an order is pending{% else %}Cancel Order{% endif %}">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn btn-danger flex-fill text-nowrap" {% if order.status !='Pending' %} tabindex="-1" aria-disabled="true" {% endif %}>
