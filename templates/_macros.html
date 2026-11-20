@@ -1,3 +1,5 @@
+<!-- AI assistance (Google Gemini): suggested moving repetitive navigation and switch elements
+  from base.html into reusable Jinja macros; I refactored both components here. -->
 {% macro nav_pill(url, text, icon, li_class="nav-item", link_class="d-flex align-items-center px-3")%}
 <!-- macro for navigation pill -->
 <li class="{{ li_class }}"> <a href="{{url}}"
@@ -10,7 +12,6 @@
     </a>
 </li>
 {% endmacro %}
-
 
 <!-- macro for switch button to light/dark mode -->
 {% macro switch_button(id, checked=False) %}
@@ -26,6 +27,9 @@
 
 
 <!-- macro for avatar badge -->
+ <!-- AI assistance (Google Gemini): showed how to structure a Jinja macro 
+  to extract user initials and assign a consistent color using modulo; 
+  I adapted the logic for my navbar. -->
 {% macro avatar_badge(username, id, size='40px', font_size='1.5rem' ) %}
 <!-- split the username into parts -->
 {% set name_parts = username.split() %}

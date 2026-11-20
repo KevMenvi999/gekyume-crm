@@ -3,7 +3,13 @@
 {% block title %}{{title}}{% endblock %}
 
 {% block content %}
-
+<!--
+========================================================================
+@component: Sign-in Card
+@source: https://getbootstrap.com/docs/5.3/examples/sign-in/
+@adapted: Adapted to fit Gekyume CRM authentication and custom modal
+========================================================================
+-->
 <div class="container d-flex justify-content-center align-items-center min-vh-80">
     <div class="card shadow-lg border-0 rounded-4 bg-body-tertiary w-100 max-w-420">
         <div class="card-body p-4 p-md-5">
@@ -28,6 +34,9 @@
                 </div>
 
                 <!-- Password Input -->
+                 <!-- AI assistance (Google Gemini): showed how to structure the input-group and data-target 
+                  attribute for the show/hide password button; I integrated it into the form and built 
+                  the forgot-password modal. -->
                 <div class="form-floating mb-4 input-group">
                     <div class="form-floating flex-grow-1">
                         <input type="password" name="password" id="passwordInput"

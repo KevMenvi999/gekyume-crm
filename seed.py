@@ -1,3 +1,6 @@
+# AI assistance (Google Gemini): explained how to structure a Python seed script and 
+# use the app context; I wrote the database logic to validate and inject the default admin user.
+
 from app import create_app
 from models import User
 from extensions import db
@@ -6,6 +9,7 @@ from extensions import db
 # Create the Flask application
 app = create_app()
 
+# Seed the database with an admin user
 with app.app_context():
     # Check if the user already exists in the database
     existing_user = User.query.filter_by(email='kev@gekyume.com').first()

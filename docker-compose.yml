@@ -1,3 +1,6 @@
+# AI assistance (Google Gemini): explained how to configure Docker Compose 
+#with volume mapping and FLASK_DEBUG for live development; 
+# I set up the service for my workspace.
 services:
   web:
     build: .

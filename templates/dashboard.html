@@ -3,8 +3,10 @@
 {% block title %}{{title}}{% endblock %}
 
 {% block content %}
+<!-- AI assistance (Google Gemini): helped structure the initial Bootstrap 5 grid
+  and KPI card layout based on my design requirements; I customized the metrics, 
+  tables, and Jinja logic. -->
 
-<!-- Dashboard Content -->
 <!-- Admin view -->
 {% if current_user.role == 'admin' %}
 <div class="container py-4">

@@ -1,3 +1,16 @@
+# AI Assistance & External Sources (CS50x Final Project)
+# The architecture, database design, and core logic of Gekyume CRM are my own work.
+# Following the CS50x Academic Honesty policy, I used Google Gemini and GitHub Copilot
+# as learning tools, for debugging, and for a final code review.
+
+# - Google Gemini: helped with Flask Application Factory structure, CSRF setup, SQLAlchemy
+#   queries, Jinja macros, JavaScript fetch/DOM helpers, and Docker configuration.
+# - GitHub Copilot: suggested using the secrets module, stricter price checks, IDOR
+#   validation in orders, and helped spot a nested HTML form bug in leads.html.
+# - UI References: adapted standard layouts from Bootstrap 5 docs and a Bootdey invoice card.
+
+# Specific inline comments are placed next to each section where assistance was used.
+
 from flask import Flask, jsonify, request, render_template, flash, redirect, session, url_for
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from dotenv import load_dotenv
@@ -7,6 +20,10 @@ from models import User, Client, Product, Order, OrderItem, MovementStock, Lead
 from datetime import datetime, timedelta
 from helpers import generate_password, admin_required, timeago_filter
 
+
+# AI assistance (Google Gemini): suggested the Application Factory pattern and 
+# Flask-WTF CSRF protection to organize extensions and secure forms; 
+# I structured create_app() and set up the modules.
 def create_app():
 
     # Load environment variables
@@ -212,6 +229,9 @@ def create_app():
                 has_errors = True
 
             try:
+                # AI assistance (Google Gemini): showed how to use datetime.replace() 
+                # to calculate the first day of the current month; I wrote 
+                # the SQLAlchemy count query for the admin KPI.
                 today = datetime.now()
                 first_day_of_month = today.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
                 admin_stats['new_clients_month'] = Client.query.filter(Client.created_at >= first_day_of_month).count()
@@ -480,6 +500,9 @@ def create_app():
         client_profile = Client.query.filter_by(user_id=current_user.id).first()
         return render_template("settings.html", active_tab='settings', title="Settings", client_profile=client_profile)
 
+    # AI assistance (Google Gemini & GitHub Copilot): Gemini suggested a JSON API endpoint 
+    # to sync theme preferences with JavaScript, and Copilot recommended silent=True 
+    # to handle empty requests safely; I wrote the route and database update logic.
     @app.route('/update_theme', methods=['POST'])
     @login_required
     def update_theme():
@@ -522,6 +545,8 @@ def create_app():
             try:
                 price = float(product_price)
                 stock = int(product_stock)
+                # AI assistance (GitHub Copilot): suggested making price validation stricter 
+                # to reject zero values (price <= 0); I updated the backend checks.
                 if price <= 0 or stock < 0:
                     flash('Price and stock must be positive values.', 'danger')
                     return redirect(url_for('products'))
@@ -537,6 +562,8 @@ def create_app():
                     stock=stock
                 )
                 db.session.add(new_product)
+                # AI assistance (Google Gemini): explained how to use db.session.flush() to get 
+                # the new IDs before committing; I wrote the database logic for stock movements and order items.
                 db.session.flush()
                 
                 if stock > 0:
@@ -578,6 +605,8 @@ def create_app():
             product.description = request.form.get('edit_product_description')
             price_value = float(request.form.get('edit_product_price', '0'))
 
+            # AI assistance (GitHub Copilot): suggested making price validation stricter 
+            # to reject zero values (price <= 0); I updated the backend checks.
             if price_value <= 0:
                 flash('Price must be a positive value.', 'danger')
                 return redirect(url_for('products'))
@@ -661,6 +690,8 @@ def create_app():
             )
             
             db.session.add(new_order)
+            # AI assistance (Google Gemini): explained how to use db.session.flush() to get 
+            # the new IDs before committing; I wrote the database logic for stock movements and order items.
             db.session.flush()
 
             order_item = OrderItem(
@@ -740,6 +771,8 @@ def create_app():
                 return render_template("orders.html", title="My Orders", orders=[])
         
         # Filter orders by product if product_id is provided
+        # AI assistance (Google Gemini): explained SQLAlchemy join syntax for filtering 
+        # between related tables; I implemented the dynamic product filter.
         if product_id:
             query = query.join(OrderItem).filter(OrderItem.product_id == product_id)
         
@@ -784,6 +817,9 @@ def create_app():
     def cancel_order(id):
         order = Order.query.get_or_404(id)
 
+        # AI assistance (GitHub Copilot): found an IDOR risk and suggested checking 
+        # if the client profile exists and owns the order before allowing actions; 
+        # I wrote the security checks.
         if current_user.role == 'client':
             if not current_user.client or order.client_id != current_user.client.id:
                 flash('You do not have permission to cancel this order.', 'danger')
@@ -814,6 +850,9 @@ def create_app():
         try:
             order = Order.query.get_or_404(id)
             
+            # AI assistance (GitHub Copilot): found an IDOR risk and suggested checking 
+            # if the client profile exists and owns the order before allowing actions; 
+            # I wrote the security checks.
             if current_user.role == 'client':
                 if not current_user.client or order.client_id != current_user.client.id:
                     flash('You do not have permission to view this invoice.', 'danger')
@@ -881,6 +920,7 @@ def create_app():
         return redirect(url_for('login'))
         
     return app
+
 
 if __name__ == '__main__':
         app = create_app()

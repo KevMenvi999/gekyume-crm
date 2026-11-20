@@ -8,6 +8,8 @@
     white-space: nowrap;
 }
 
+/* AI assistance (Google Gemini): explained how to transition opacity and visibility 
+for sidebar labels on hover; I built the expandable sidebar layout. */
 #sidebar .nav-text {
     opacity: 0;
     visibility: hidden;
@@ -100,6 +102,9 @@
 /* ==========================================================================
    Global Utilities (Width, Typography, Flexbox)
    ========================================================================== */
+   /* AI assistance (Google Gemini): helped review the stylesheet to merge 
+   duplicate utility classes and fix a broken selector; 
+   I organized and maintained the custom styles. */
 
 /* Max Width Helpers */
 .max-w-120 { max-width: 120px; }

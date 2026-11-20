@@ -3,6 +3,17 @@
 {% block title %}Account Settings{% endblock %}
 
 {% block content %}
+<!--
+========================================================================
+@component: Card Navigation Tabs
+@source: https://getbootstrap.com/docs/5.3/components/card/#navigation
+@adapted: Adapted with Flask active_tab state and custom user settings forms
+========================================================================
+-->
+<!-- AI assistance (Google Gemini): suggested syncing Bootstrap tabs with a Flask active_tab variable, 
+ adding a default startup view option, and using a hidden form_type input to separate form submissions; 
+ I built the Jinja role logic and layout. -->
+
 <div class="container py-4 d-flex justify-content-center align-items-center">
     <div class="card shadow-lg border-0 rounded-4 bg-body-tertiary w-100 max-w-950">
 
@@ -243,6 +254,8 @@
                                         </div>
 
                                         <div class="mb-4">
+                                            <!-- AI assistance (Google Gemini): showed how to use the HTML5 oninput setCustomValidity() 
+                                                 check for instant password match validation; I added it to the security form. -->
                                             <label for="password_confirm" class="form-label small text-muted mb-1">Confirm
                                                 New Password</label>
                                             <div class="input-group input-group-sm">

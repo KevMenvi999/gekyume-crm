@@ -1,3 +1,6 @@
+# AI assistance (Google Gemini): helped structure the Dockerfile with Python 3.11-slim and system dependencies
+# (git, libpq-dev) for container development; I configured the environment for my project.
+
 # This is a Dockerfile for a Python application using the slim version of Python 3.11.
 FROM python:3.11-slim
 

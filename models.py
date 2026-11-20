@@ -6,6 +6,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime, timezone
 
 # Define the User model for the database
+# AI assistance (Google Gemini): explained the syntax for integrating UserMixin 
+# and creating OOP methods for password hashing; I implemented the logic in the User model.
 class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(150), unique=False, nullable=False)
@@ -103,6 +105,8 @@ class Lead(db.Model):
     updated_at = db.Column(db.DateTime, default=db.func.now(), onupdate=db.func.now(), nullable=False)
     
     # use a property to calculate the number of days since the lead was last updated
+    # AI assistance (Google Gemini): suggested using a @property decorator to calculate days 
+    # since creation for the custom timeago filter; I adapted the code to this model.
     @property
     def days_inactive(self):
         # if the lead has never been updated, return 0

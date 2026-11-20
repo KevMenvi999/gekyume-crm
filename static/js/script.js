@@ -6,6 +6,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     // 1. THEME SWITCHER
+    // AI assistance (Google Gemini): explained how to send a POST fetch request with
+    //  the CSRF header and sync localStorage on form submit; 
+    // I integrated it with my theme switch logic.
 
     const themeSwitch = document.getElementById('theme-switch');
     if (themeSwitch) {
@@ -94,7 +97,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // 3. TABLE AND CARDS SEARCH FUNCTIONALITY
-
+    // AI assistance (Google Gemini): showed how to generalize my table search filter into
+    //  a reusable function for Bootstrap cards; 
+    // I implemented filterData() across the views.
     function filterData(inputId, itemsSelector) {
         const searchInput = document.getElementById(inputId);
         const items = document.querySelectorAll(itemsSelector);
@@ -127,6 +132,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     // 4. COPY CREDENTIALS TO CLIPBOARD (MODALS)
+    // AI assistance (Google Gemini): explained event delegation and the navigator.clipboard API; 
+    // I adapted the example to build the password copy button.
 
     document.addEventListener('click', function (event) {
         // Check if the clicked element is a copy button or inside a copy button
@@ -192,6 +199,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     // 7. PDF GENERATION (INVOICE)
+    // AI assistance (Google Gemini): suggested using the html2canvas onclone 
+    // callback to force light theme during PDF export; 
+    // I added it to fix dark mode invoice rendering.
     const downloadPdfBtn = document.getElementById('downloadPdfBtn');
 
     if (downloadPdfBtn) {

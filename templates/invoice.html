@@ -2,6 +2,17 @@
 {% block title %}{{title}}{% endblock %}
 
 {% block content %}
+<!--
+========================================================================
+@component: Invoice Card Layout
+@source: https://www.bootdey.com/snippets/view/invoice-card
+@adapted: Rebuilt with Bootstrap 5 grid/flex utilities for dark mode compatibility, dynamic Jinja2 order items, and html2pdf.js export
+========================================================================
+-->
+
+<!-- AI assistance (Google Gemini): explained standard commercial invoice sections 
+ (From, Bill To, Details) and how to set up #invoiceContent for html2pdf.js; 
+ I adapted the template and built the responsive layout. -->
 <div class="container py-4">
 
     <!-- action buttons -->

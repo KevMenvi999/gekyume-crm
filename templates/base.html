@@ -6,6 +6,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- AI assistance (Google Gemini): suggested storing the CSRF token in a meta tag 
+     so JavaScript can read it for secure requests; I added it to the base template. -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title> Gekyume {% block title %}{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
@@ -18,6 +20,9 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 
     <!-- Load the theme from localStorage for unauthenticated users -->
+    <!-- AI assistance (Google Gemini): suggested checking localStorage inside 
+     the head tag to prevent white flashes when switching pages in dark mode; 
+     I implemented the script. -->
     {% if not current_user.is_authenticated %}
     <script>
         if (localStorage.getItem('theme') === 'dark') {
@@ -239,6 +244,8 @@
         integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
         crossorigin="anonymous"></script>
 
+    <!-- AI assistance (Google Gemini): recommended html2pdf.js as a responsive alternative to 
+     browser screenshots for invoices; I added the library and built the PDF feature. -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
