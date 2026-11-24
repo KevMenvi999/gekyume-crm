@@ -23,15 +23,22 @@
 </section>
 
 <!-- Features Section -->
-<section id="features" class="py-5 my-5">
+<section id="features" class="min-vh-100 d-flex align-items-center py-5">
   <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold">Everything you need in one place</h2>
+      <p class="text-muted">Manage your clients, orders, and stock in one simple system.</p>
+    </div>
+
     <div class="row row-cols-1 row-cols-md-3 g-4">
       
       <div class="col">
         <div class="card h-100 text-center border-0 shadow-sm">
-          <div class="card-body">
-            <i class="bi bi-person-vcard fs-1 text-primary mb-3 d-block"></i>
-            <h5 class="card-title">Client Management</h5>
+          <div class="card-body p-4 p-lg-5">
+            <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-4 p-3 mb-4">
+              <i class="bi bi-person-vcard fs-1 text-primary"></i>
+            </div>
+            <h5 class="card-title fw-bold mb-2">Client Management</h5>
             <p class="card-text text-muted small">Manage roles. Secure profiles.</p>
           </div>
         </div>
@@ -39,9 +46,11 @@
 
       <div class="col">
         <div class="card h-100 text-center border-0 shadow-sm">
-          <div class="card-body">
-            <i class="bi bi-receipt fs-1 text-primary mb-3 d-block"></i>
-            <h5 class="card-title">Order Processing</h5>
+          <div class="card-body p-4 p-lg-5">
+            <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-4 p-3 mb-4">
+              <i class="bi bi-receipt fs-1 text-primary"></i>
+            </div>
+            <h5 class="card-title fw-bold mb-2">Order Processing</h5>
             <p class="card-text text-muted small">Seamless orders. Instant invoices.</p>
           </div>
         </div>
@@ -49,9 +58,11 @@
 
       <div class="col">
         <div class="card h-100 text-center border-0 shadow-sm">
-          <div class="card-body">
-            <i class="bi bi-boxes fs-1 text-primary mb-3 d-block"></i>
-            <h5 class="card-title">Inventory Control</h5>
+          <div class="card-body p-4 p-lg-5">
+            <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 rounded-4 p-3 mb-4">
+              <i class="bi bi-boxes fs-1 text-primary"></i>
+            </div>
+            <h5 class="card-title fw-bold mb-2">Inventory Control</h5>
             <p class="card-text text-muted small">Monitor levels. Audit movements.</p>
           </div>
         </div>
@@ -62,7 +73,7 @@
 </section>
 
 <!-- Lead Capture Section -->
-<section id="lead-form" class="py-5 my-5">
+<section id="lead-form" class="min-vh-100 d-flex align-items-center py-5">
   <div class="container">
     <div class="row justify-content-center">
       <div class="col-md-8 col-lg-6">
@@ -102,5 +113,4 @@
     <p class="mb-0">© 2026 Gekyume CRM. Final project CS50.</p>
   </div>
 </footer>
-{% endblock %}  
-
+{% endblock %}
