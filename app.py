@@ -324,8 +324,14 @@ def create_app():
     @login_required
     @admin_required
     def delete_client(id):
+
+        client = Client.query.get_or_404(id)
+        
+        if client.orders:
+            flash("Cannot delete this client because they have existing orders.", "warning")
+            return redirect(url_for("clients"))
+
         try:
-            client = Client.query.get_or_404(id)
             user = client.user
             
             db.session.delete(client)
@@ -339,6 +345,7 @@ def create_app():
             flash('An error occurred while deleting the client. Please try again.', 'danger')
             
         return redirect(url_for('clients'))
+
 
     @app.route('/clients/<int:id>/edit', methods=['POST'])
     @login_required
