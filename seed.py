@@ -19,7 +19,7 @@ with app.app_context():
         # Create a user admin
         admin = User(username='David Malan', email='david@gekyume.com', role='admin')
         default_password = 'cs50x2026'  # Set the default password for the admin user   
-        admin.set_password('default_password')  # Hash the password before storing it
+        admin.set_password(default_password)  # Hash the password before storing it
 
         # save the user to the database
         db.session.add(admin)
