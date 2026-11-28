@@ -12,13 +12,14 @@ app = create_app()
 # Seed the database with an admin user
 with app.app_context():
     # Check if the user already exists in the database
-    existing_user = User.query.filter_by(email='kev@gekyume.com').first()
+    existing_user = User.query.filter_by(email='david@gekyume.com').first()
 
 
     if not existing_user:
         # Create a user admin
-        admin = User(username='Kevin Villegas', email='kev@gekyume.com', role='admin')
-        admin.set_password('test123')
+        admin = User(username='David Malan', email='david@gekyume.com', role='admin')
+        default_password = 'cs50x2026'  # Set the default password for the admin user   
+        admin.set_password('default_password')  # Hash the password before storing it
 
         # save the user to the database
         db.session.add(admin)
@@ -27,7 +28,7 @@ with app.app_context():
         print("Admin user created successfully.")
         print(f"Username: {admin.username}")
         print(f"Email: {admin.email}")
-        print("Password: test123")
-        print("role: admin")
+        print(f"Password: {default_password}")
+        print(f"role: {admin.role}")
     else:
         print("Admin user already exists.") 
